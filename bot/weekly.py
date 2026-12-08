@@ -153,6 +153,40 @@ def friday_step(m, i, st, p, target=0.05, payout=0.5):
     return out
 
 
+def daily_floor_check(m, i, st, payout=0.5):
+    """Every trading day: a holding with a locked floor (trailing version) is sold the moment the day's
+    low touches the floor - like a standing sell order at the broker. Gaps below fill at the open."""
+    out = []
+    d = m.dates[i]
+    for s in list(st["hold"]):
+        pos = st["hold"][s]
+        fl = pos.get("floor")
+        if not fl or s not in m.l:
+            continue
+        lo, op = m.l[s][i], m.o[s][i]
+        if np.isnan(lo) or np.isnan(op) or lo > fl:
+            continue
+        price = min(op, fl)
+        fill = price * (1 - CH["slip_pct"] / 100)
+        v = pos["qty"] * fill
+        cst = leg_cost(v, "sell")
+        st["charges"] += cst
+        profit = v - cst - pos["cost"]
+        paid = payout * profit if profit > 0 else 0.0
+        st["pocket"] += paid
+        st["cash"] += v - cst - paid
+        bd = pos.get("date") or m.dates[pos["i"]]
+        why = (f"daily floor check: price touched its locked floor {fl:,.2f}"
+               + (f" (opened lower at {op:,.2f} after a gap)" if op < fl else "")
+               + f"; it had peaked at {pos.get('peak', 0):,.2f} on a Friday close")
+        out.append({"sym": s, "qty": pos["qty"], "buy": bd, "sell": d, "weeks": round((i - (pos.get("i") or i)) / 5, 1),
+                    "why": why, "buy_price": round(pos["entry"], 2), "sell_price": round(fill, 2),
+                    "ret_pct": round((v - cst) / pos["cost"] * 100 - 100, 2), "profit": round(profit, 2),
+                    "paid": round(paid, 2), "kind": "floor hit (daily)"})
+        del st["hold"][s]
+    return out
+
+
 def simulate(m, p, start, end, capital=47700.0, monthly=1000.0, start_holdings=None, target=0.05, payout=0.5):
     """start_holdings: {sym: (qty, avg_price)} - positions you already own at the start."""
     ends = week_ends(m.dates)
@@ -176,6 +210,13 @@ def simulate(m, p, start, end, capital=47700.0, monthly=1000.0, start_holdings=N
             if monthly:
                 cash += monthly
                 flows.append((d, -monthly))
+        if p.get("daily_floor") and i > i0:
+            st = {"cash": cash, "hold": hold, "pocket": pocket, "charges": charges}
+            for ev in daily_floor_check(m, i, st, payout):
+                if ev.get("paid"):
+                    flows.append((d, ev["paid"]))
+                trades.append(ev)
+            cash, pocket, charges = st["cash"], st["pocket"], st["charges"]
         if i in ends and i < i1:
             st = {"cash": cash, "hold": hold, "pocket": pocket, "charges": charges}
             for ev in friday_step(m, i, st, p, target, payout):
