@@ -1,0 +1,27 @@
+name: daily-data
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["bot/daily.py", ".github/workflows/daily-data.yml"]
+  schedule:
+    - cron: "45 13 * * 5"   # Fridays 19:15 IST
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - run: python -m bot.daily
+      - name: Save
+        run: |
+          git config user.name "paper-bot"
+          git config user.email "paper-bot@users.noreply.github.com"
+          git add -A data
+          git diff --cached --quiet || (git commit -q -m "daily prices $(TZ=Asia/Kolkata date '+%Y-%m-%d')" && git pull -q --rebase && git push -q)
