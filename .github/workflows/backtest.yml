@@ -1,6 +1,9 @@
 name: backtest
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["bot/**", "config.json", "universe.txt", ".github/workflows/backtest.yml"]
 permissions:
   contents: write
 jobs:
