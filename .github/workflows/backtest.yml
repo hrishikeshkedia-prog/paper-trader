@@ -21,5 +21,5 @@ jobs:
         run: |
           git config user.name "paper-bot"
           git config user.email "paper-bot@users.noreply.github.com"
-          git add -A results
+          git add -A results data
           git diff --cached --quiet || (git commit -q -m "backtest $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M') IST" && git pull -q --rebase && git push -q)

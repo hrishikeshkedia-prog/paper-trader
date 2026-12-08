@@ -1,5 +1,7 @@
 """Price data from Yahoo Finance (free, unofficial, may be delayed). Returns {date: {symbol: [bars]}}."""
 import datetime
+import gzip
+import json
 import os
 
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
@@ -17,7 +19,7 @@ def now_ist():
 
 def fetch(symbols, period="60d", interval="5m"):
     import yfinance as yf
-    tick = [s + ".NS" for s in symbols]
+    tick = [s if s.startswith("^") else s + ".NS" for s in symbols]
     df = yf.download(tick, period=period, interval=interval, group_by="ticker", auto_adjust=False,
                      threads=True, progress=False)
     out = {}
@@ -41,4 +43,25 @@ def fetch(symbols, period="60d", interval="5m"):
     for d in out:
         for s in out[d]:
             out[d][s].sort(key=lambda b: b["t"])
+    return out
+
+
+NIFTY = "^NSEI"
+
+
+def save_cache(days, path):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with gzip.open(path, "wt") as f:
+        json.dump(days, f, separators=(",", ":"))
+
+
+def load_cache(path):
+    with gzip.open(path, "rt") as f:
+        return json.load(f)
+
+
+def merge(old, new):
+    """Keep every day seen so far (Yahoo only serves the last 60 days of 5-minute bars)."""
+    out = dict(old)
+    out.update(new)
     return out

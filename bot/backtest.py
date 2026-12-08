@@ -87,12 +87,16 @@ def main():
     ap.add_argument("--cache")
     a = ap.parse_args()
     cfg = json.load(open(os.path.join(ROOT, "config.json")))
+    store = os.path.join(ROOT, "data", "bars-5m.json.gz")
     if a.cache and os.path.exists(a.cache):
         days_data = json.load(open(a.cache))
     else:
-        days_data = data.fetch(data.universe(), "60d", "5m")
-        if a.cache:
-            json.dump(days_data, open(a.cache, "w"))
+        fresh = data.fetch(data.universe() + [data.NIFTY], "60d", "5m")
+        old = data.load_cache(store) if os.path.exists(store) else {}
+        days_data = data.merge(old, fresh)
+        data.save_cache(days_data, store)  # grows past Yahoo's 60-day window over time
+    days_data = {d: {s: b for s, b in day.items() if s != data.NIFTY} for d, day in days_data.items()}
+    days_data = dict(sorted(days_data.items())[-60:])  # the summary table always covers the latest 60 days
     if not days_data:
         raise SystemExit("No data downloaded.")
     out = run(days_data, cfg)
