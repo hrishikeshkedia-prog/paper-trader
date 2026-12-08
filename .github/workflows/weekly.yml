@@ -38,4 +38,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           d=$(cat results/LAST_REPORT)
-          gh issue create --repo "${{ github.repository }}" --title "Weekly paper report $d" --body-file "results/reports/$d.md"
+          gh issue create --repo "${{ github.repository }}" --title "Weekly comparison of the 4 versions - $d" --body-file "results/reports/$d.md"

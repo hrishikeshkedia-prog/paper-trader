@@ -98,20 +98,70 @@ def fmt(x):
     return f"₹{x:,.0f}"
 
 
+def _gain_pct(h):
+    return (h["value"] + h["pocket"] - h["invested"]) / h["invested"] * 100
+
+
+def comparison(m, i, state, today, write, count_week):
+    """Head-to-head ranking + week-by-week table. Goes at the top of every Friday report."""
+    import datetime as _dt
+    L = ["## Head-to-head (since each version started)\n",
+         "| rank | version | total gain % | pocketed | worst fall % | money stuck in losers % | profitable trades | weeks in 1st place |",
+         "|---|---|---|---|---|---|---|---|"]
+    rows = []
+    for name in VERSIONS:
+        st = state[name]
+        inv, val = invested(st), value(m, i, st)
+        g = (val + st["pocket"] - inv) / inv * 100
+        hv = [x["value"] + x["pocket"] for x in st["history"]] or [val + st["pocket"]]
+        peak, fall = hv[0], 0.0
+        for v in hv:
+            peak = max(peak, v)
+            fall = max(fall, (peak - v) / peak * 100)
+        stuck = (sum(h["qty"] * (px(m, s, i) or h["entry"]) for s, h in st["hold"].items()
+                     if (px(m, s, i) or h["entry"]) < 0.9 * h["entry"]) / val * 100) if val else 0
+        closed = [t for t in st["trades"] if "profit" in t]
+        wr = f"{sum(1 for t in closed if t['profit'] > 0)}/{len(closed)}" if closed else "-"
+        rows.append((g, name, st["pocket"], fall, stuck, wr))
+    rows.sort(reverse=True)
+    if write and count_week:
+        state[rows[0][1]]["weeks_first"] = state[rows[0][1]].get("weeks_first", 0) + 1
+    for r, (g, name, pk, fall, stuck, wr) in enumerate(rows, 1):
+        L.append(f"| {r} | {name} | {g:+.1f}% | {fmt(pk)} | {fall:.1f} | {stuck:.0f} | {wr} | {state[name].get('weeks_first', 0)} |")
+    L.append(f"\nLeader this week: **{rows[0][1]}**. Early weeks mean little - judge on many weeks, worst fall and money stuck, not just gain.")
+    left = (_dt.date(2027, 3, 17) - _dt.date.fromisoformat(today)).days
+    if left >= 0:
+        L.append(f"\n**Final verdict on 17 March 2027** (the day after your boards): {left // 7} weeks to go.")
+    L += ["\n### Week by week: total gain % (incl. pocketed)\n",
+          "| week | " + " | ".join(VERSIONS) + " | Nifty 50 |", "|---|" + "---|" * (len(VERSIONS) + 1)]
+    first = state[next(iter(VERSIONS))]["history"]
+    n0 = next((x["nifty"] for x in first if x.get("nifty")), None)
+    for dte in sorted({x["date"] for n in VERSIONS for x in state[n]["history"]}):
+        cells = []
+        for n in VERSIONS:
+            h = next((x for x in state[n]["history"] if x["date"] == dte), None)
+            cells.append(f"{_gain_pct(h):+.1f}%" if h else "")
+        nv = next((x["nifty"] for n in VERSIONS for x in state[n]["history"] if x["date"] == dte and x.get("nifty")), None)
+        cells.append(f"{(nv / n0 - 1) * 100:+.1f}%" if nv and n0 else "")
+        L.append(f"| {dte} | " + " | ".join(cells) + " |")
+    return L
+
+
 def report(m, i, state, events, write=True, count_week=True):
     today = m.dates[i]
     sm = m.sma(INDEX, 200)[i]
     nifty = px(m, INDEX, i)
     switch_on = not np.isnan(sm) and nifty > sm
-    L = [f"# Weekly report - {today}\n",
+    L = [f"# Weekly comparison of the 4 versions - {today}\n",
          "PAPER ONLY - pretend money, no real orders. Rule: every Friday sell anything up 5%+ (half the profit is "
-         "pocketed, half reinvested); deal with losers by the version's rule; buy the strongest 6-month risers "
-         "into empty slots (max 5 stocks).\n",
+         "pocketed, half reinvested) - except friday_trailing, which lets winners run above a locked floor; deal with "
+         "losers by the version's rule; buy the strongest 6-month risers into empty slots (max 5 stocks).\n",
          f"**Market switch:** Nifty 50 at {nifty:,.0f} vs its 200-day average {sm:,.0f} -> "
-         + ("**ON** (new buys allowed)." if switch_on else "**OFF** (Nifty below its average, so no new buys this week; cash waits)."),
-         "\n## Scoreboard\n",
-         "| version | money put in | value now | pocketed (total) | total gain incl. pocketed | this week | trades closed | profitable |",
-         "|---|---|---|---|---|---|---|---|"]
+         + ("**ON** (new buys allowed)." if switch_on else "**OFF** (Nifty below its average, so no new buys this week; cash waits).") + "\n"]
+    L += comparison(m, i, state, today, write, count_week)
+    L += ["\n## Money details\n",
+          "| version | money put in | value now | pocketed (total) | total gain incl. pocketed | this week | trades closed | profitable |",
+          "|---|---|---|---|---|---|---|---|"]
     for name in VERSIONS:
         st = state[name]
         h = st["history"]
@@ -126,35 +176,9 @@ def report(m, i, state, events, write=True, count_week=True):
         wins = [t for t in closed if t["profit"] > 0]
         L.append(f"| {name} | {fmt(inv)} | {fmt(val)} | **{fmt(st['pocket'])}** | {fmt(gain)} ({gain / inv * 100:+.1f}%) | "
                  f"{week or 'first week'} | {len(closed)} | {len(wins)} |")
-    L.append("\n## Head-to-head (since each version started)\n")
-    L.append("| rank | version | total gain % | pocketed | worst fall % | money stuck in losers % | win rate | weeks in 1st place |")
-    L.append("|---|---|---|---|---|---|---|---|")
-    rows = []
-    for name in VERSIONS:
-        st = state[name]
-        inv, val = invested(st), value(m, i, st)
-        g = (val + st["pocket"] - inv) / inv * 100
-        hv = [x["value"] + x["pocket"] for x in st["history"]] or [val + st["pocket"]]
-        peak, fall = hv[0], 0.0
-        for v in hv:
-            peak = max(peak, v)
-            fall = max(fall, (peak - v) / peak * 100)
-        stuck = sum(h["qty"] * (px(m, s, i) or h["entry"]) for s, h in st["hold"].items()
-                    if (px(m, s, i) or h["entry"]) < 0.9 * h["entry"]) / val * 100 if val else 0
-        closed = [t for t in st["trades"] if "profit" in t]
-        wr = f"{sum(1 for t in closed if t['profit'] > 0)}/{len(closed)}" if closed else "-"
-        rows.append((g, name, st["pocket"], fall, stuck, wr, st.get("weeks_first", 0)))
-    rows.sort(reverse=True)
-    for r, (g, name, pk, fall, stuck, wr, wf) in enumerate(rows, 1):
-        L.append(f"| {r} | {name} | {g:+.1f}% | {fmt(pk)} | {fall:.1f} | {stuck:.0f} | {wr} | {wf} |")
-    if write and count_week and rows:
-        state[rows[0][1]]["weeks_first"] = state[rows[0][1]].get("weeks_first", 0) + 1
-    L.append("\nLeader so far: **" + rows[0][1] + "**. Early weeks mean little - judge on many weeks, worst fall and money stuck, not just gain.")
     first = state[next(iter(VERSIONS))]["history"][0]
     if first.get("nifty") and nifty:
-        L.append(f"\nNifty 50 since start ({first['date']}): {(nifty / first['nifty'] - 1) * 100:+.1f}% "
-                 "(compare with each version's total gain %).")
-
+        L.append(f"\nNifty 50 since start ({first['date']}): {(nifty / first['nifty'] - 1) * 100:+.1f}%.")
     for name in VERSIONS:
         st = state[name]
         L.append(f"\n## {name} - {LABEL[name]}\n")
@@ -170,14 +194,15 @@ def report(m, i, state, events, write=True, count_week=True):
                          f"held {e['weeks']:.0f} weeks): {e['ret_pct']:+.1f}%, profit {fmt(e['profit'])}, pocketed {fmt(e['paid'])}. "
                          f"Why: {e.get('why', e['kind'])}.")
         L.append("\n### Holdings and balance at the close\n")
-        L.append("| stock | qty | bought on | buy price | price now | change | value |\n|---|---|---|---|---|---|---|")
+        L.append("| stock | qty | bought on | buy price | price now | change | locked floor | value |\n|---|---|---|---|---|---|---|---|")
         for s, h in sorted(st["hold"].items()):
             now = px(m, s, i)
+            fl = f"{h['floor']:,.2f}" if h.get("floor") else ""
             L.append(f"| {s} | {h['qty']} | {h.get('date', '')} | {h['entry']:,.2f} | "
-                     + (f"{now:,.2f} | {(now / h['entry'] - 1) * 100:+.1f}% | {fmt(h['qty'] * now)} |" if now
-                        else f"no price | | {fmt(h['qty'] * h['entry'])} |"))
-        L.append(f"| cash | | | | | | {fmt(st['cash'])} |")
-        L.append(f"| **total** | | | | | | **{fmt(value(m, i, st))}** |")
+                     + (f"{now:,.2f} | {(now / h['entry'] - 1) * 100:+.1f}% | {fl} | {fmt(h['qty'] * now)} |" if now
+                        else f"no price | | {fl} | {fmt(h['qty'] * h['entry'])} |"))
+        L.append(f"| cash | | | | | | | {fmt(st['cash'])} |")
+        L.append(f"| **total** | | | | | | | **{fmt(value(m, i, st))}** |")
         L.append(f"\nPocketed so far: **{fmt(st['pocket'])}** | Charges paid so far: {fmt(st['charges'])}")
         sold = [t for t in st["trades"] if "profit" in t]
         if sold:
@@ -194,8 +219,9 @@ def report(m, i, state, events, write=True, count_week=True):
                          f"{'missed ' if diff > 0 else 'saved '}{fmt(abs(diff))} |")
             L.append(f"\nNet across these sales: {'missed' if missed > 0 else 'saved'} **{fmt(abs(missed))}** by selling instead of holding until today.")
     L.append("\n---\n**How to read:** *pocketed* = half of each winning trade's profit, taken out for you. *Total gain* counts "
-             "pocketed money plus what's still invested, minus everything put in. *Missed/saved* compares each sale with "
-             "today's price: positive moves after a sale are profit the +5% rule left behind.")
+             "pocketed money plus what's still invested, minus everything put in. *Worst fall* = the biggest drop from a "
+             "high point so far. *Locked floor* (trailing version) = the price at which a winner gets sold. *Missed/saved* "
+             "compares each sale with today's price.")
     md = "\n".join(L)
     if write:
         os.makedirs(REPORTS, exist_ok=True)
