@@ -1,0 +1,519 @@
+{
+ "top": [
+  [
+   {
+    "buy": "momentum",
+    "k": 3,
+    "loser": "never",
+    "regime": false
+   },
+   {
+    "from": "2010-01-04",
+    "to": "2019-12-31",
+    "invested": 166700.0,
+    "final_value": 351500.63,
+    "pocketed": 197954.93,
+    "pocketed_per_year": 19819.91,
+    "xirr_pct": 24.61,
+    "closed_trades": 84,
+    "win_rate": 100.0,
+    "avg_weeks_to_win": 16.0,
+    "avg_loss_pct": null,
+    "max_drawdown_pct": 20.6,
+    "avg_stuck_pct": 32.9,
+    "open_positions": 3,
+    "open_underwater": [
+     "TITAN",
+     "ADANIENT"
+    ],
+    "charges": 12507.41
+   }
+  ],
+  [
+   {
+    "buy": "momentum",
+    "k": 5,
+    "loser": "trend",
+    "regime": false
+   },
+   {
+    "from": "2010-01-04",
+    "to": "2019-12-31",
+    "invested": 166700.0,
+    "final_value": 183500.64,
+    "pocketed": 239122.62,
+    "pocketed_per_year": 23941.76,
+    "xirr_pct": 24.28,
+    "closed_trades": 311,
+    "win_rate": 84.2,
+    "avg_weeks_to_win": 6.6,
+    "avg_loss_pct": -18.1,
+    "max_drawdown_pct": 31.1,
+    "avg_stuck_pct": 14.3,
+    "open_positions": 5,
+    "open_underwater": [
+     "SBILIFE",
+     "TRENT",
+     "TATACONSUM",
+     "HDFCLIFE"
+    ],
+    "charges": 21707.14
+   }
+  ],
+  [
+   {
+    "buy": "momentum",
+    "k": 5,
+    "loser": "trend+time26",
+    "regime": false
+   },
+   {
+    "from": "2010-01-04",
+    "to": "2019-12-31",
+    "invested": 166700.0,
+    "final_value": 164160.85,
+    "pocketed": 221486.31,
+    "pocketed_per_year": 22175.95,
+    "xirr_pct": 22.58,
+    "closed_trades": 316,
+    "win_rate": 82.9,
+    "avg_weeks_to_win": 6.2,
+    "avg_loss_pct": -17.8,
+    "max_drawdown_pct": 31.3,
+    "avg_stuck_pct": 14.3,
+    "open_positions": 5,
+    "open_underwater": [
+     "SBILIFE",
+     "TRENT",
+     "TATACONSUM",
+     "HDFCLIFE"
+    ],
+    "charges": 20832.44
+   }
+  ],
+  [
+   {
+    "buy": "momentum",
+    "k": 5,
+    "loser": "trend",
+    "regime": true
+   },
+   {
+    "from": "2010-01-04",
+    "to": "2019-12-31",
+    "invested": 166700.0,
+    "final_value": 172258.07,
+    "pocketed": 208521.83,
+    "pocketed_per_year": 20877.9,
+    "xirr_pct": 20.91,
+    "closed_trades": 264,
+    "win_rate": 84.1,
+    "avg_weeks_to_win": 6.7,
+    "avg_loss_pct": -18.4,
+    "max_drawdown_pct": 29.6,
+    "avg_stuck_pct": 12.3,
+    "open_positions": 5,
+    "open_underwater": [
+     "SBILIFE",
+     "TRENT",
+     "TATACONSUM"
+    ],
+    "charges": 18832.49
+   }
+  ],
+  [
+   {
+    "buy": "momentum",
+    "k": 3,
+    "loser": "never",
+    "regime": true
+   },
+   {
+    "from": "2010-01-04",
+    "to": "2019-12-31",
+    "invested": 166700.0,
+    "final_value": 291877.95,
+    "pocketed": 139833.73,
+    "pocketed_per_year": 14000.62,
+    "xirr_pct": 20.73,
+    "closed_trades": 79,
+    "win_rate": 100.0,
+    "avg_weeks_to_win": 17.2,
+    "avg_loss_pct": null,
+    "max_drawdown_pct": 29.4,
+    "avg_stuck_pct": 31.2,
+    "open_positions": 3,
+    "open_underwater": [
+     "TITAN",
+     "SBILIFE",
+     "TATACONSUM"
+    ],
+    "charges": 9653.97
+   }
+  ],
+  [
+   {
+    "buy": "momentum",
+    "k": 5,
+    "loser": "never",
+    "regime": true
+   },
+   {
+    "from": "2010-01-04",
+    "to": "2019-12-31",
+    "invested": 166700.0,
+    "final_value": 299652.45,
+    "pocketed": 137989.36,
+    "pocketed_per_year": 13815.96,
+    "xirr_pct": 20.51,
+    "closed_trades": 132,
+    "win_rate": 100.0,
+    "avg_weeks_to_win": 16.5,
+    "avg_loss_pct": null,
+    "max_drawdown_pct": 19.0,
+    "avg_stuck_pct": 30.0,
+    "open_positions": 5,
+    "open_underwater": [
+     "BHARTIARTL",
+     "TITAN"
+    ],
+    "charges": 10501.26
+   }
+  ],
+  [
+   {
+    "buy": "momentum",
+    "k": 5,
+    "loser": "time26",
+    "regime": true
+   },
+   {
+    "from": "2010-01-04",
+    "to": "2019-12-31",
+    "invested": 166700.0,
+    "final_value": 197362.44,
+    "pocketed": 178353.29,
+    "pocketed_per_year": 17857.33,
+    "xirr_pct": 19.97,
+    "closed_trades": 216,
+    "win_rate": 85.6,
+    "avg_weeks_to_win": 7.1,
+    "avg_loss_pct": -16.7,
+    "max_drawdown_pct": 27.1,
+    "avg_stuck_pct": 23.3,
+    "open_positions": 5,
+    "open_underwater": [
+     "TITAN",
+     "SBILIFE",
+     "TRENT",
+     "TATACONSUM"
+    ],
+    "charges": 15891.95
+   }
+  ],
+  [
+   {
+    "buy": "momentum",
+    "k": 5,
+    "loser": "trend+time26",
+    "regime": true
+   },
+   {
+    "from": "2010-01-04",
+    "to": "2019-12-31",
+    "invested": 166700.0,
+    "final_value": 160432.33,
+    "pocketed": 198356.2,
+    "pocketed_per_year": 19860.09,
+    "xirr_pct": 19.64,
+    "closed_trades": 264,
+    "win_rate": 83.0,
+    "avg_weeks_to_win": 6.3,
+    "avg_loss_pct": -18.1,
+    "max_drawdown_pct": 30.4,
+    "avg_stuck_pct": 12.2,
+    "open_positions": 5,
+    "open_underwater": [
+     "SBILIFE",
+     "TRENT",
+     "TATACONSUM"
+    ],
+    "charges": 18308.4
+   }
+  ],
+  [
+   {
+    "buy": "momentum",
+    "k": 3,
+    "loser": "trend+time26",
+    "regime": false
+   },
+   {
+    "from": "2010-01-04",
+    "to": "2019-12-31",
+    "invested": 166700.0,
+    "final_value": 119422.04,
+    "pocketed": 198714.89,
+    "pocketed_per_year": 19896.0,
+    "xirr_pct": 19.38,
+    "closed_trades": 184,
+    "win_rate": 80.4,
+    "avg_weeks_to_win": 6.1,
+    "avg_loss_pct": -18.4,
+    "max_drawdown_pct": 40.5,
+    "avg_stuck_pct": 17.3,
+    "open_positions": 3,
+    "open_underwater": [
+     "SBILIFE",
+     "TRENT",
+     "HDFCLIFE"
+    ],
+    "charges": 16979.51
+   }
+  ],
+  [
+   {
+    "buy": "momentum",
+    "k": 5,
+    "loser": "never",
+    "regime": false
+   },
+   {
+    "from": "2010-01-04",
+    "to": "2019-12-31",
+    "invested": 166700.0,
+    "final_value": 290745.94,
+    "pocketed": 133001.92,
+    "pocketed_per_year": 13316.6,
+    "xirr_pct": 19.28,
+    "closed_trades": 128,
+    "win_rate": 100.0,
+    "avg_weeks_to_win": 17.8,
+    "avg_loss_pct": null,
+    "max_drawdown_pct": 19.0,
+    "avg_stuck_pct": 32.4,
+    "open_positions": 5,
+    "open_underwater": [
+     "BHARTIARTL",
+     "TITAN",
+     "SBILIFE",
+     "TATACONSUM"
+    ],
+    "charges": 10168.46
+   }
+  ]
+ ],
+ "checks": [
+  {
+   "from": "2020-01-01",
+   "to": "2026-12-08",
+   "invested": 130700.0,
+   "final_value": 147088.73,
+   "pocketed": 56647.58,
+   "pocketed_per_year": 8168.39,
+   "xirr_pct": 13.03,
+   "closed_trades": 45,
+   "win_rate": 100.0,
+   "avg_weeks_to_win": 14.9,
+   "avg_loss_pct": null,
+   "max_drawdown_pct": 40.8,
+   "avg_stuck_pct": 43.6,
+   "open_positions": 3,
+   "open_underwater": [
+    "ADANIENT",
+    "TRENT",
+    "HEROMOTOCO"
+   ],
+   "charges": 3902.91
+  },
+  {
+   "from": "2020-01-01",
+   "to": "2026-12-08",
+   "invested": 130700.0,
+   "final_value": 109443.98,
+   "pocketed": 107845.16,
+   "pocketed_per_year": 15550.91,
+   "xirr_pct": 18.96,
+   "closed_trades": 231,
+   "win_rate": 79.2,
+   "avg_weeks_to_win": 5.6,
+   "avg_loss_pct": -17.5,
+   "max_drawdown_pct": 33.6,
+   "avg_stuck_pct": 12.2,
+   "open_positions": 5,
+   "open_underwater": [],
+   "charges": 11824.42
+  },
+  {
+   "from": "2020-01-01",
+   "to": "2026-12-08",
+   "invested": 130700.0,
+   "final_value": 110336.13,
+   "pocketed": 108693.27,
+   "pocketed_per_year": 15673.2,
+   "xirr_pct": 19.29,
+   "closed_trades": 233,
+   "win_rate": 78.5,
+   "avg_weeks_to_win": 5.3,
+   "avg_loss_pct": -16.8,
+   "max_drawdown_pct": 33.6,
+   "avg_stuck_pct": 12.1,
+   "open_positions": 5,
+   "open_underwater": [],
+   "charges": 11978.36
+  },
+  {
+   "from": "2020-01-01",
+   "to": "2026-12-08",
+   "invested": 130700.0,
+   "final_value": 125252.76,
+   "pocketed": 91740.25,
+   "pocketed_per_year": 13228.63,
+   "xirr_pct": 17.3,
+   "closed_trades": 184,
+   "win_rate": 81.0,
+   "avg_weeks_to_win": 5.4,
+   "avg_loss_pct": -18.4,
+   "max_drawdown_pct": 22.4,
+   "avg_stuck_pct": 10.4,
+   "open_positions": 5,
+   "open_underwater": [],
+   "charges": 9508.67
+  },
+  {
+   "from": "2020-01-01",
+   "to": "2026-12-08",
+   "invested": 130700.0,
+   "final_value": 149082.79,
+   "pocketed": 58641.64,
+   "pocketed_per_year": 8455.93,
+   "xirr_pct": 13.72,
+   "closed_trades": 46,
+   "win_rate": 100.0,
+   "avg_weeks_to_win": 14.3,
+   "avg_loss_pct": null,
+   "max_drawdown_pct": 40.8,
+   "avg_stuck_pct": 43.0,
+   "open_positions": 3,
+   "open_underwater": [
+    "ADANIENT",
+    "TRENT",
+    "HEROMOTOCO"
+   ],
+   "charges": 3997.77
+  },
+  {
+   "from": "2020-01-01",
+   "to": "2026-12-08",
+   "invested": 130700.0,
+   "final_value": 189448.44,
+   "pocketed": 73163.08,
+   "pocketed_per_year": 10549.87,
+   "xirr_pct": 19.76,
+   "closed_trades": 93,
+   "win_rate": 100.0,
+   "avg_weeks_to_win": 16.1,
+   "avg_loss_pct": null,
+   "max_drawdown_pct": 36.5,
+   "avg_stuck_pct": 35.1,
+   "open_positions": 5,
+   "open_underwater": [
+    "TRENT",
+    "HEROMOTOCO"
+   ],
+   "charges": 5908.35
+  },
+  {
+   "from": "2020-01-01",
+   "to": "2026-12-08",
+   "invested": 130700.0,
+   "final_value": 151933.16,
+   "pocketed": 103667.89,
+   "pocketed_per_year": 14948.56,
+   "xirr_pct": 22.92,
+   "closed_trades": 168,
+   "win_rate": 83.9,
+   "avg_weeks_to_win": 5.5,
+   "avg_loss_pct": -15.7,
+   "max_drawdown_pct": 36.5,
+   "avg_stuck_pct": 19.8,
+   "open_positions": 5,
+   "open_underwater": [],
+   "charges": 9957.21
+  },
+  {
+   "from": "2020-01-01",
+   "to": "2026-12-08",
+   "invested": 130700.0,
+   "final_value": 126663.39,
+   "pocketed": 94066.6,
+   "pocketed_per_year": 13564.08,
+   "xirr_pct": 17.77,
+   "closed_trades": 186,
+   "win_rate": 80.1,
+   "avg_weeks_to_win": 5.1,
+   "avg_loss_pct": -17.4,
+   "max_drawdown_pct": 22.4,
+   "avg_stuck_pct": 10.3,
+   "open_positions": 5,
+   "open_underwater": [],
+   "charges": 9705.75
+  },
+  {
+   "from": "2020-01-01",
+   "to": "2026-12-08",
+   "invested": 130700.0,
+   "final_value": 102679.3,
+   "pocketed": 104807.41,
+   "pocketed_per_year": 15112.87,
+   "xirr_pct": 16.69,
+   "closed_trades": 143,
+   "win_rate": 77.6,
+   "avg_weeks_to_win": 5.2,
+   "avg_loss_pct": -17.6,
+   "max_drawdown_pct": 39.2,
+   "avg_stuck_pct": 13.7,
+   "open_positions": 3,
+   "open_underwater": [],
+   "charges": 10108.02
+  },
+  {
+   "from": "2020-01-01",
+   "to": "2026-12-08",
+   "invested": 130700.0,
+   "final_value": 161262.77,
+   "pocketed": 54436.69,
+   "pocketed_per_year": 7849.59,
+   "xirr_pct": 13.68,
+   "closed_trades": 74,
+   "win_rate": 100.0,
+   "avg_weeks_to_win": 18.2,
+   "avg_loss_pct": null,
+   "max_drawdown_pct": 36.5,
+   "avg_stuck_pct": 37.9,
+   "open_positions": 5,
+   "open_underwater": [
+    "ADANIENT",
+    "TRENT",
+    "HEROMOTOCO",
+    "BAJAJ-AUTO"
+   ],
+   "charges": 4408.71
+  }
+ ],
+ "luck": 26.04,
+ "bench": [
+  {
+   "invested": 166700.0,
+   "final_value": 312640.02,
+   "xirr_pct": 9.54,
+   "max_drawdown_pct": 17.2
+  },
+  {
+   "invested": 130700.0,
+   "final_value": 221693.44,
+   "xirr_pct": 11.19,
+   "max_drawdown_pct": 36.2
+  }
+ ]
+}

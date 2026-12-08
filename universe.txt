@@ -50,3 +50,6 @@ TMPV
 TRENT
 ULTRACEMCO
 WIPRO
+# Mitesh's own holdings outside the Nifty 50
+MOTHERSON
+GROWW

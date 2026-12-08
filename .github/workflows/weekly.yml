@@ -1,0 +1,27 @@
+name: weekly-paper
+on:
+  schedule:
+    - cron: "30 10 * * 5"   # Fridays 16:00 IST, after the close
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: paper-trade
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - run: python -m bot.weekly_live
+      - name: Save results
+        run: |
+          git config user.name "paper-bot"
+          git config user.email "paper-bot@users.noreply.github.com"
+          git add -A state results README.md
+          git diff --cached --quiet || (git commit -q -m "weekly paper run $(TZ=Asia/Kolkata date '+%Y-%m-%d')" && git pull -q --rebase && git push -q)

@@ -119,6 +119,9 @@ def write_outputs(cfg, accts, now):
     L.append("- **Avg R** = average result per trade as a multiple of what was risked.")
     L.append("- A strategy that doesn't clearly beat **random** after 50+ trades has no proven edge.")
     L.append("- Backtest: see `results/backtest.md`. Every trade: `results/trades.csv`.")
+    wk = os.path.join(ROOT, "results", "weekly-live.md")
+    if os.path.exists(wk):
+        L = [open(wk).read(), "\n---\n"] + ["#" + L[0]] + L[1:]
     open(os.path.join(ROOT, "README.md"), "w").write("\n".join(L) + "\n")
 
 
