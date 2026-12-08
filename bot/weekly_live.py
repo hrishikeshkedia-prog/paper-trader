@@ -98,7 +98,7 @@ def fmt(x):
     return f"₹{x:,.0f}"
 
 
-def report(m, i, state, events, write=True):
+def report(m, i, state, events, write=True, count_week=True):
     today = m.dates[i]
     sm = m.sma(INDEX, 200)[i]
     nifty = px(m, INDEX, i)
@@ -147,7 +147,7 @@ def report(m, i, state, events, write=True):
     rows.sort(reverse=True)
     for r, (g, name, pk, fall, stuck, wr, wf) in enumerate(rows, 1):
         L.append(f"| {r} | {name} | {g:+.1f}% | {fmt(pk)} | {fall:.1f} | {stuck:.0f} | {wr} | {wf} |")
-    if write and rows:
+    if write and count_week and rows:
         state[rows[0][1]]["weeks_first"] = state[rows[0][1]].get("weeks_first", 0) + 1
     L.append("\nLeader so far: **" + rows[0][1] + "**. Early weeks mean little - judge on many weeks, worst fall and money stuck, not just gain.")
     first = state[next(iter(VERSIONS))]["history"][0]
@@ -247,7 +247,7 @@ def main():
         st["last_run"] = m.dates[i]
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     json.dump(state, open(STATE, "w"), indent=1)
-    print(report(m, i, state, events))
+    print(report(m, i, state, events, count_week=not missing))
     open(os.path.join(ROOT, "results", "LAST_REPORT"), "w").write(m.dates[i])
     from . import live  # refresh the README so the weekly section shows up straight away
     cfg = json.load(open(os.path.join(ROOT, "config.json")))
