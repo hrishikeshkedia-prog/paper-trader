@@ -283,5 +283,71 @@
    }
   },
   "last_run": "2026-12-08"
+ },
+ "friday_trailing": {
+  "cash": 338.3906706101893,
+  "pocket": 0.0,
+  "charges": 3.1535293898108,
+  "started": "2026-12-08",
+  "month": "2026-12",
+  "added": 0.0,
+  "trades": [
+   {
+    "bought": "ETERNAL",
+    "qty": 7,
+    "price": 379.78,
+    "date": "2026-12-08",
+    "why": "#1 strongest riser: up 48% over 6 months, price 379.40 above its 200-day average 290.89",
+    "week": "2026-12-08"
+   }
+  ],
+  "history": [
+   {
+    "date": "2026-12-08",
+    "value": 50744.34,
+    "pocket": 0.0,
+    "invested": 47681.5,
+    "nifty": 25935.3496,
+    "added": 0.0
+   }
+  ],
+  "hold": {
+   "MOTHERSON": {
+    "qty": 30,
+    "entry": 156.3,
+    "date": "2026-12-08",
+    "cost": 4689.0,
+    "peak": 165.0,
+    "floor": 164.12
+   },
+   "GROWW": {
+    "qty": 60,
+    "entry": 180.475,
+    "date": "2026-12-08",
+    "cost": 10828.5,
+    "peak": 236.69,
+    "floor": 224.86
+   },
+   "BEL": {
+    "qty": 15,
+    "entry": 402.8,
+    "date": "2026-12-08",
+    "cost": 6042.0
+   },
+   "SBIN": {
+    "qty": 20,
+    "entry": 1156.1,
+    "date": "2026-12-08",
+    "cost": 23122.0
+   },
+   "ETERNAL": {
+    "qty": 7,
+    "entry": 379.77939999999995,
+    "i": 493,
+    "date": "2026-12-08",
+    "cost": 2661.6093293898107
+   }
+  },
+  "last_run": "2026-12-08"
  }
 }
