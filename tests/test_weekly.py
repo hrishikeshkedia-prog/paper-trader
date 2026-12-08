@@ -44,3 +44,19 @@ def test_simulate_runs_and_reports():
     m = Market(make_daily())
     r = weekly.simulate(m, {"buy": "momentum", "k": 3, "loser": "trend", "regime": False}, m.dates[270], m.dates[-1])
     assert r["final_value"] > 0 and r["xirr_pct"] == r["xirr_pct"]
+
+
+def test_trailing_keeps_winner_then_sells_on_pullback():
+    daily = make_daily(320)
+    dates = [r[0] for r in daily["^NSEI"]]
+    path = [100.0] * 300 + [106, 110, 115, 120, 118, 117, 112, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108]
+    daily["UP"] = [[d] + [p] * 4 + [1000] for d, p in zip(dates, path)]
+    m = Market(daily)
+    st = {"cash": 0.0, "pocket": 0.0, "charges": 0.0,
+          "hold": {"UP": {"qty": 10, "entry": 100.0, "i": 290, "cost": 1000.0}}}
+    p = {"buy": "momentum", "k": 1, "loser": "trend", "regime": False, "exit": "trail", "trail": 0.05}
+    assert weekly.friday_step(m, 300, st, p) == [] and "UP" in st["hold"]   # +6%: not sold, floor locked
+    assert weekly.friday_step(m, 303, st, p) == [] and "UP" in st["hold"]   # 120: still rising
+    evs = weekly.friday_step(m, 306, st, p)                                    # 112 <= max(105, 120*0.95=114)
+    assert evs and evs[0]["kind"] == "trailing stop" and evs[0]["profit"] > 0
+    assert abs(evs[0]["paid"] - evs[0]["profit"] / 2) < 0.02

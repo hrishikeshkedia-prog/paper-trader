@@ -1,10 +1,12 @@
 """Live weekly paper portfolio - the Friday rule, run every Friday after the 15:30 close.
 
 Starts from Mitesh's real holdings (at his average buy prices) + ₹3,000 cash, adds ₹1,000 each month,
-and runs three versions side by side:
+and runs four versions side by side:
   friday_trend     - Nifty 50 list; losers sold only when the price falls below its 200-day average
   friday_never     - Nifty 50 list; losers never sold (the original idea)
   friday_trend_500 - like friday_trend, but chooses new buys from the Nifty 500
+  friday_trailing  - like friday_trend, but a stock that reaches +5% is not sold: its floor is locked at
+                     the higher of +5% and 5% under its best Friday close, and it is sold when it closes at/below that
 All: buy the strongest 6-month risers above their 200-day average, max 5 stocks, buy only while the
 Nifty 50 is above its 200-day average, sell at +5% and pocket half the profit.
 Each run writes a report (results/reports/DATE.md) explaining every trade, the balances, the
@@ -37,10 +39,12 @@ VERSIONS = {
     "friday_trend": {"buy": "momentum", "k": 5, "loser": "trend", "regime": True},
     "friday_never": {"buy": "momentum", "k": 5, "loser": "never", "regime": True},
     "friday_trend_500": {"buy": "momentum", "k": 5, "loser": "trend", "regime": True, "list": "universe500.txt"},
+    "friday_trailing": {"buy": "momentum", "k": 5, "loser": "trend", "regime": True, "exit": "trail", "trail": 0.05},
 }
 LABEL = {"friday_trend": "Nifty 50 list, losers cut below the 200-day average",
          "friday_never": "Nifty 50 list, losers never sold",
-         "friday_trend_500": "Nifty 500 list, losers cut below the 200-day average"}
+         "friday_trend_500": "Nifty 500 list, losers cut below the 200-day average",
+         "friday_trailing": "Nifty 50 list, winners NOT sold at +5% - a trailing floor locks the gain and lets them run; losers cut below the 200-day average"}
 
 
 def params(name):
@@ -68,10 +72,10 @@ def value(m, i, st):
     return st["cash"] + sum(h["qty"] * (px(m, s, i) or h["entry"]) for s, h in st["hold"].items())
 
 
-def run(m, i, state):
+def run(m, i, state, only=None):
     today = m.dates[i]
     events = {}
-    for name in VERSIONS:
+    for name in (only or VERSIONS):
         st = state.setdefault(name, seed(today))
         st.setdefault("history", [])
         added_now = 0.0
@@ -122,6 +126,30 @@ def report(m, i, state, events, write=True):
         wins = [t for t in closed if t["profit"] > 0]
         L.append(f"| {name} | {fmt(inv)} | {fmt(val)} | **{fmt(st['pocket'])}** | {fmt(gain)} ({gain / inv * 100:+.1f}%) | "
                  f"{week or 'first week'} | {len(closed)} | {len(wins)} |")
+    L.append("\n## Head-to-head (since each version started)\n")
+    L.append("| rank | version | total gain % | pocketed | worst fall % | money stuck in losers % | win rate | weeks in 1st place |")
+    L.append("|---|---|---|---|---|---|---|---|")
+    rows = []
+    for name in VERSIONS:
+        st = state[name]
+        inv, val = invested(st), value(m, i, st)
+        g = (val + st["pocket"] - inv) / inv * 100
+        hv = [x["value"] + x["pocket"] for x in st["history"]] or [val + st["pocket"]]
+        peak, fall = hv[0], 0.0
+        for v in hv:
+            peak = max(peak, v)
+            fall = max(fall, (peak - v) / peak * 100)
+        stuck = sum(h["qty"] * (px(m, s, i) or h["entry"]) for s, h in st["hold"].items()
+                    if (px(m, s, i) or h["entry"]) < 0.9 * h["entry"]) / val * 100 if val else 0
+        closed = [t for t in st["trades"] if "profit" in t]
+        wr = f"{sum(1 for t in closed if t['profit'] > 0)}/{len(closed)}" if closed else "-"
+        rows.append((g, name, st["pocket"], fall, stuck, wr, st.get("weeks_first", 0)))
+    rows.sort(reverse=True)
+    for r, (g, name, pk, fall, stuck, wr, wf) in enumerate(rows, 1):
+        L.append(f"| {r} | {name} | {g:+.1f}% | {fmt(pk)} | {fall:.1f} | {stuck:.0f} | {wr} | {wf} |")
+    if write and rows:
+        state[rows[0][1]]["weeks_first"] = state[rows[0][1]].get("weeks_first", 0) + 1
+    L.append("\nLeader so far: **" + rows[0][1] + "**. Early weeks mean little - judge on many weeks, worst fall and money stuck, not just gain.")
     first = state[next(iter(VERSIONS))]["history"][0]
     if first.get("nifty") and nifty:
         L.append(f"\nNifty 50 since start ({first['date']}): {(nifty / first['nifty'] - 1) * 100:+.1f}% "
@@ -184,9 +212,11 @@ def main():
     a = ap.parse_args()
     now = data.now_ist()
     started = os.path.exists(STATE)
+    missing = []
     if a.start_if_new:
         if started:
-            a.dry = True
+            missing = [n for n in VERSIONS if n not in json.load(open(STATE))]
+            a.dry = not missing
         else:
             a.force = True
     if not (a.force or a.dry) and now.weekday() != 4:
@@ -205,10 +235,13 @@ def main():
         print(f"No price bar for today ({now:%Y-%m-%d}); market holiday or data not ready.")
         return
     state = json.load(open(STATE)) if started else {}
-    if any(st.get("last_run") == m.dates[i] for st in state.values()):
-        print("Already ran for", m.dates[i])
-        return
-    events = run(m, i, state)
+    if missing:  # a newly added version: start just that one today
+        events = run(m, i, state, only=missing)
+    else:
+        if any(st.get("last_run") == m.dates[i] for st in state.values()):
+            print("Already ran for", m.dates[i])
+            return
+        events = run(m, i, state)
     for st in state.values():
         st["last_run"] = m.dates[i]
     os.makedirs(os.path.dirname(STATE), exist_ok=True)

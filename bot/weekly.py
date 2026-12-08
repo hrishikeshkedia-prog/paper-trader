@@ -92,7 +92,20 @@ def friday_step(m, i, st, p, target=0.05, payout=0.5):
         bi = pos["i"] if "i" in pos else m.dates.index(max(x for x in m.dates if x <= pos["date"]))
         weeks = (i - bi) / 5
         win = c / pos["entry"] - 1 >= target
-        if win or loser_sell(m, s, i, pos, p["loser"], weeks):
+        trail_hit = False
+        if p.get("exit") == "trail":
+            # Don't sell at +target: lock a floor and let it run. Floor = higher of (buy +target) and
+            # (highest Friday close since reaching the target - trail %). Sell when a Friday close is at/below it.
+            if "peak" in pos:
+                pos["peak"] = max(pos["peak"], c)
+                floor = max(pos["entry"] * (1 + target), pos["peak"] * (1 - p.get("trail", 0.05)))
+                trail_hit = c <= floor
+                pos["floor"] = round(floor, 2)
+            elif win:
+                pos["peak"] = c
+                pos["floor"] = round(max(pos["entry"] * (1 + target), c * (1 - p.get("trail", 0.05))), 2)
+            win = False
+        if win or trail_hit or ("peak" not in pos and loser_sell(m, s, i, pos, p["loser"], weeks)):
             fill = c * (1 - CH["slip_pct"] / 100)
             v = pos["qty"] * fill
             cst = leg_cost(v, "sell")
@@ -101,7 +114,10 @@ def friday_step(m, i, st, p, target=0.05, payout=0.5):
             paid = payout * profit if profit > 0 else 0.0
             st["pocket"] += paid
             st["cash"] += v - cst - paid
-            if win:
+            if trail_hit:
+                why = (f"trailing stop: it had risen to {pos['peak']:.2f}, then closed at {c:.2f}, at/below its locked floor "
+                       f"{pos['floor']:.2f} ({(c / pos['entry'] - 1) * 100:+.1f}% from the buy price)")
+            elif win:
                 why = f"reached the +{target * 100:.0f}% target ({(c / pos['entry'] - 1) * 100:+.1f}% from the buy price)"
             else:
                 sm = m.sma(s, 200)[i]
@@ -111,7 +127,7 @@ def friday_step(m, i, st, p, target=0.05, payout=0.5):
             out.append({"sym": s, "qty": pos["qty"], "buy": m.dates[bi], "sell": d, "weeks": round(weeks, 1), "why": why,
                         "buy_price": round(pos["entry"], 2), "sell_price": round(fill, 2),
                         "ret_pct": round((v - cst) / pos["cost"] * 100 - 100, 2), "profit": round(profit, 2),
-                        "paid": round(paid, 2), "kind": "target" if win else "cut loss" if profit < 0 else "sold"})
+                        "paid": round(paid, 2), "kind": "target" if win else "trailing stop" if trail_hit else "cut loss" if profit < 0 else "sold"})
             del hold[s]
     if not p.get("regime") or (not np.isnan(m.sma(INDEX, 200)[i]) and m.c[INDEX][i] > m.sma(INDEX, 200)[i]):
         free = p["k"] - len(hold)
