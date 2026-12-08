@@ -50,89 +50,129 @@ class Ind:
 
 
 # ---------------- strategies ----------------
-# Each returns None or {"stop", "target", "score", "why"} for a buy at the close of bar i.
+# Each takes params p and returns None or {"side": "long"|"short", "stop", "target", "score", "why"}
+# for an entry at the close of bar i. p["side"] is "long", "short" or "both".
 
-def orb(sym, bars, i, ind, date):
+def _sides(p):
+    s = p.get("side", "long")
+    return ("long", "short") if s == "both" else (s,)
+
+
+def orb(sym, bars, i, ind, date, p=None):
+    p = {"range_end": "09:45", "min_width": 0.002, "max_width": 0.015, "vol_mult": 1.3, "rr": 2.0, **(p or {})}
     b = bars[i]
-    if b["t"] < "09:45":
+    re_ = p["range_end"]
+    if b["t"] < re_:
         return None
-    rng = [x for x in bars[:i] if x["t"] < "09:45"]
-    if len(rng) < 5:
+    rng = [x for x in bars[:i] if x["t"] < re_]
+    if len(rng) < 3:
         return None
     hi = max(x["h"] for x in rng)
     lo = min(x["l"] for x in rng)
     width = (hi - lo) / lo
-    if not 0.002 <= width <= 0.015:
-        return None
-    after = [x for x in bars[:i] if x["t"] >= "09:45"]
-    if b["c"] <= hi or any(x["c"] > hi for x in after):  # first close above the range only
+    if not p["min_width"] <= width <= p["max_width"]:
         return None
     prev = bars[max(0, i - 10):i]
     avgv = sum(x["v"] for x in prev) / len(prev) if prev else 0
-    if not avgv or b["v"] < 1.3 * avgv:
+    if not avgv or b["v"] < p["vol_mult"] * avgv:
         return None
-    risk = b["c"] - lo
-    if risk <= 0:
-        return None
-    return {"stop": lo, "target": b["c"] + 2 * risk, "score": b["v"] / avgv,
-            "why": f"broke above opening range {lo:.2f}-{hi:.2f} on {b['v'] / avgv:.1f}x volume"}
+    after = [x for x in bars[:i] if x["t"] >= re_]
+    for side in _sides(p):
+        if side == "long" and b["c"] > hi and not any(x["c"] > hi for x in after):
+            risk = b["c"] - lo
+            return {"side": "long", "stop": lo, "target": b["c"] + p["rr"] * risk, "score": b["v"] / avgv,
+                    "why": f"broke above opening range {lo:.2f}-{hi:.2f} on {b['v'] / avgv:.1f}x volume"}
+        if side == "short" and b["c"] < lo and not any(x["c"] < lo for x in after):
+            risk = hi - b["c"]
+            return {"side": "short", "stop": hi, "target": b["c"] - p["rr"] * risk, "score": b["v"] / avgv,
+                    "why": f"broke below opening range {lo:.2f}-{hi:.2f} on {b['v'] / avgv:.1f}x volume"}
+    return None
 
 
-def vwap_pullback(sym, bars, i, ind, date):
+def vwap_pullback(sym, bars, i, ind, date, p=None):
+    p = {"min_gain": 0.005, "max_risk": 0.012, "rr": 2.0, **(p or {})}
     b = bars[i]
     if not "10:00" <= b["t"] <= "13:30" or i < 7:
         return None
     gain = b["c"] / bars[0]["o"] - 1
     vw = ind.vwap[i]
-    if gain < 0.005 or vw <= ind.vwap[i - 6]:
-        return None
-    if not (b["l"] <= vw * 1.001 and b["c"] > vw and b["c"] > b["o"]):
-        return None
-    stop = min(b["l"], vw) * 0.998
-    risk = b["c"] - stop
-    if risk <= 0 or risk / b["c"] > 0.012:
-        return None
-    return {"stop": stop, "target": b["c"] + 2 * risk, "score": gain,
-            "why": f"up {gain * 100:.1f}% today, bounced off VWAP {vw:.2f}"}
+    for side in _sides(p):
+        if side == "long" and gain >= p["min_gain"] and vw > ind.vwap[i - 6] \
+                and b["l"] <= vw * 1.001 and b["c"] > vw and b["c"] > b["o"]:
+            stop = min(b["l"], vw) * 0.998
+            risk = b["c"] - stop
+            if 0 < risk <= p["max_risk"] * b["c"]:
+                return {"side": "long", "stop": stop, "target": b["c"] + p["rr"] * risk, "score": gain,
+                        "why": f"up {gain * 100:.1f}% today, bounced off VWAP {vw:.2f}"}
+        if side == "short" and -gain >= p["min_gain"] and vw < ind.vwap[i - 6] \
+                and b["h"] >= vw * 0.999 and b["c"] < vw and b["c"] < b["o"]:
+            stop = max(b["h"], vw) * 1.002
+            risk = stop - b["c"]
+            if 0 < risk <= p["max_risk"] * b["c"]:
+                return {"side": "short", "stop": stop, "target": b["c"] - p["rr"] * risk, "score": -gain,
+                        "why": f"down {-gain * 100:.1f}% today, rejected at VWAP {vw:.2f}"}
+    return None
 
 
-def mean_reversion(sym, bars, i, ind, date):
+def mean_reversion(sym, bars, i, ind, date, p=None):
+    p = {"rsi": 25, "dist": 0.01, "target": "vwap", **(p or {})}
     b = bars[i]
     if not "10:30" <= b["t"] <= "14:00" or i < 16:
         return None
     r = ind.rsi[i - 1]
     vw = ind.vwap[i]
-    if r is None or r >= 25 or b["c"] >= vw * 0.99 or b["c"] <= bars[i - 1]["h"]:
+    if r is None:
         return None
-    stop = min(x["l"] for x in bars[i - 6:i + 1]) * 0.999
-    risk = b["c"] - stop
-    if risk <= 0 or (vw - b["c"]) < risk:
-        return None
-    return {"stop": stop, "target": vw, "score": (vw - b["c"]) / b["c"],
-            "why": f"oversold (RSI {r:.0f}) {((vw - b['c']) / b['c']) * 100:.1f}% under VWAP, turned up"}
+    for side in _sides(p):
+        if side == "long" and r < p["rsi"] and b["c"] < vw * (1 - p["dist"]) and b["c"] > bars[i - 1]["h"]:
+            stop = min(x["l"] for x in bars[i - 6:i + 1]) * 0.999
+            risk = b["c"] - stop
+            tgt = vw if p["target"] == "vwap" else b["c"] + float(p["target"]) * risk
+            if risk > 0 and tgt - b["c"] >= risk * 0.99:
+                return {"side": "long", "stop": stop, "target": tgt, "score": (vw - b["c"]) / b["c"],
+                        "why": f"oversold (RSI {r:.0f}) {((vw - b['c']) / b['c']) * 100:.1f}% under VWAP, turned up"}
+        if side == "short" and r > 100 - p["rsi"] and b["c"] > vw * (1 + p["dist"]) and b["c"] < bars[i - 1]["l"]:
+            stop = max(x["h"] for x in bars[i - 6:i + 1]) * 1.001
+            risk = stop - b["c"]
+            tgt = vw if p["target"] == "vwap" else b["c"] - float(p["target"]) * risk
+            if risk > 0 and b["c"] - tgt >= risk * 0.99:
+                return {"side": "short", "stop": stop, "target": tgt, "score": (b["c"] - vw) / b["c"],
+                        "why": f"overbought (RSI {r:.0f}) {((b['c'] - vw) / b['c']) * 100:.1f}% over VWAP, turned down"}
+    return None
 
 
-def random_entry(sym, bars, i, ind, date):
-    """Coin-flip baseline: same exits as a real strategy, random entries. A strategy is only
-    worth anything if it clearly beats this."""
+def random_entry(sym, bars, i, ind, date, p=None):
+    """Coin-flip baseline: random entries, fixed stop/target. Real rules must clearly beat it."""
+    p = {"stop_pct": 0.006, "rr": 2.0, "seed": 0, "rate": 8, **(p or {})}
     b = bars[i]
     if not "09:45" <= b["t"] <= "14:30":
         return None
-    h = int(hashlib.md5(f"{date}{sym}{b['t']}".encode()).hexdigest()[:8], 16)
-    if h % 1000 >= 8:
+    h = int(hashlib.md5(f"{p['seed']}{date}{sym}{b['t']}".encode()).hexdigest()[:8], 16)
+    if h % 1000 >= p["rate"]:
         return None
-    return {"stop": b["c"] * 0.994, "target": b["c"] * 1.012, "score": h % 997, "why": "random baseline"}
+    side = _sides(p)[(h >> 11) % len(_sides(p))]
+    d = b["c"] * p["stop_pct"]
+    if side == "long":
+        return {"side": "long", "stop": b["c"] - d, "target": b["c"] + p["rr"] * d, "score": h % 997, "why": "random baseline"}
+    return {"side": "short", "stop": b["c"] + d, "target": b["c"] - p["rr"] * d, "score": h % 997, "why": "random baseline"}
 
 
-STRATEGIES = {"orb": orb, "vwap_pullback": vwap_pullback, "mean_reversion": mean_reversion,
-              "random": random_entry}
+TYPES = {"orb": orb, "vwap_pullback": vwap_pullback, "mean_reversion": mean_reversion, "random": random_entry}
+STRATEGIES = TYPES  # backwards name
 
 PLAIN = {
-    "orb": "Opening range breakout: buy the first strong break above the 9:15-9:45 high; stop at the range low; target 2x risk.",
-    "vwap_pullback": "VWAP pullback: on a stock already up 0.5%+ today, buy when it dips to its average traded price (VWAP) and bounces; target 2x risk.",
-    "mean_reversion": "Mean reversion: buy a sharp intraday drop (RSI under 25, 1%+ below VWAP) once it turns up; target back at VWAP.",
-    "random": "Random baseline: random buys with fixed stop/target. Anything real must beat this.",
+    "orb": "Opening range breakout: trade the first strong break out of the early-morning high/low range; stop at the other side of the range.",
+    "vwap_pullback": "VWAP pullback: on a stock already moving strongly today, enter when it comes back to its average traded price (VWAP) and turns away again.",
+    "mean_reversion": "Mean reversion: fade a sharp stretched move (extreme RSI, far from VWAP) once it turns; target back toward VWAP.",
+    "random": "Random baseline: random entries with fixed stop/target. Anything real must beat this.",
 }
+
+
+def spec(entry):
+    """Config entry -> (name, type, params). Accepts "orb" or {"name","type","params"}."""
+    if isinstance(entry, str):
+        return entry, entry, {}
+    return entry["name"], entry["type"], entry.get("params", {})
 
 
 # ---------------- account / day simulator ----------------
@@ -142,66 +182,89 @@ def new_account(capital):
             "last_t": None, "trades": [], "pending": {}}
 
 
+def market_dir(nifty_bars, t):
+    """+1 if the Nifty 50 is above today's open at the bar starting t, -1 if below, 0 unknown."""
+    if not nifty_bars:
+        return 0
+    last = None
+    for b in nifty_bars:
+        if b["t"] > t:
+            break
+        last = b
+    if last is None:
+        return 0
+    o = nifty_bars[0]["o"]
+    return 1 if last["c"] > o else -1 if last["c"] < o else 0
+
+
 class Runner:
     """Steps one strategy's paper account through a day's bars.
 
-    Entry: at the close of the bar that gave the signal (+ slippage).
-    Exit: from the next bar on; stop first if stop and target are both inside one bar (conservative);
-    a gap through the stop fills at the bar's open; square-off at the square_off bar's open.
+    Entry: at the close of the signal bar (+/- slippage). Exits from the next bar on: stop first if
+    stop and target are both inside one bar (conservative); a gap through the stop fills at the
+    bar's open; square-off at the square_off bar's open. Shorts are intraday only (sold first,
+    bought back the same day). No leverage: a short ties up cash equal to its value.
     """
 
-    def __init__(self, name, acct, cfg):
+    def __init__(self, name, acct, cfg, stype=None, params=None):
         self.name, self.a, self.cfg = name, acct, cfg
-        self.fn = STRATEGIES[name]
+        self.fn = TYPES[stype or name]
+        self.p = params or {}
         self.slip = cfg["slippage_pct"] / 100
+        self.mkt_filter = bool(self.p.get("mkt_filter"))
 
     def start_day(self, date):
         if self.a["day"] != date:
             self.a.update(day=date, trades_today=0, pnl_today=0.0, last_t=None, pending={})
 
-    def _size(self, price, stop):
+    def _cost(self, qty, entry, exit_, side):
         ch = self.cfg["charges"]
-        risk = price - stop
+        if side == "long":
+            return leg_charges(qty * entry, "buy", ch), leg_charges(qty * exit_, "sell", ch)
+        return leg_charges(qty * entry, "sell", ch), leg_charges(qty * exit_, "buy", ch)
+
+    def _size(self, price, stop, side):
+        risk = abs(price - stop)
         if risk <= 0 or price > self.cfg["max_price"]:
             return 0
-        est_cps = (leg_charges(price, "buy", ch) + leg_charges(stop, "sell", ch))  # per 1 share (upper-ish)
-        q_loss = math.floor(self.cfg["max_loss_per_trade"] / (risk + est_cps))
-        q_cash = math.floor(self.a["cash"] / (price * 1.001))
-        q = max(0, min(q_loss, q_cash))
-        while q > 0 and q * risk + leg_charges(q * price, "buy", ch) + leg_charges(q * stop, "sell", ch) > self.cfg["max_loss_per_trade"]:
+        c_in, c_out = self._cost(1, price, stop, side)
+        q = math.floor(self.cfg["max_loss_per_trade"] / (risk + c_in + c_out))
+        q = max(0, min(q, math.floor(self.a["cash"] / (price * 1.001))))
+        while q > 0 and q * risk + sum(self._cost(q, price, stop, side)) > self.cfg["max_loss_per_trade"]:
             q -= 1
         return q
 
     def _exit(self, date, t, price, reason):
         p = self.a["pos"]
-        ch = self.cfg["charges"]
-        fill = price * (1 - self.slip)
-        value = p["qty"] * fill
-        cost = leg_charges(value, "sell", ch)
-        self.a["cash"] += value - cost
-        pnl = p["qty"] * (fill - p["entry"]) - p["buy_cost"] - cost
-        risk = p["qty"] * (p["entry"] - p["stop"])
-        tr = {"date": date, "symbol": p["sym"], "qty": p["qty"], "in_t": p["t"], "entry": round(p["entry"], 2),
-              "stop": round(p["stop"], 2), "target": round(p["target"], 2), "out_t": t, "exit": round(fill, 2),
-              "reason": reason, "charges": round(p["buy_cost"] + cost, 2), "pnl": round(pnl, 2),
-              "r": round(pnl / risk, 2) if risk > 0 else None, "why": p["why"]}
+        side = p.get("side", "long")
+        fill = price * (1 - self.slip) if side == "long" else price * (1 + self.slip)
+        _, c_out = self._cost(p["qty"], p["entry"], fill, side)
+        move = (fill - p["entry"]) if side == "long" else (p["entry"] - fill)
+        pnl = p["qty"] * move - p["buy_cost"] - c_out
+        self.a["cash"] += p["qty"] * p["entry"] + p["qty"] * move - c_out
+        risk = p["qty"] * abs(p["entry"] - p["stop"])
+        tr = {"date": date, "symbol": p["sym"], "side": side, "qty": p["qty"], "in_t": p["t"],
+              "entry": round(p["entry"], 2), "stop": round(p["stop"], 2), "target": round(p["target"], 2),
+              "out_t": t, "exit": round(fill, 2), "reason": reason, "charges": round(p["buy_cost"] + c_out, 2),
+              "pnl": round(pnl, 2), "r": round(pnl / risk, 2) if risk > 0 else None, "why": p["why"]}
         self.a["trades"].append(tr)
         self.a["pnl_today"] += pnl
         self.a["pos"] = None
         return tr
 
     def _enter(self, date, t, sym, price, sig):
-        ch = self.cfg["charges"]
-        fill = price * (1 + self.slip)
-        if not sig["stop"] < fill < sig["target"]:
+        side = sig.get("side", "long")
+        fill = price * (1 + self.slip) if side == "long" else price * (1 - self.slip)
+        ok = sig["stop"] < fill < sig["target"] if side == "long" else sig["target"] < fill < sig["stop"]
+        if not ok:
             return None
-        q = self._size(fill, sig["stop"])
+        q = self._size(fill, sig["stop"], side)
         if q < 1:
             return None
-        cost = leg_charges(q * fill, "buy", ch)
-        self.a["cash"] -= q * fill + cost
-        self.a["pos"] = {"sym": sym, "qty": q, "entry": fill, "stop": sig["stop"], "target": sig["target"],
-                         "t": t, "buy_cost": cost, "why": sig["why"]}
+        c_in, _ = self._cost(q, fill, fill, side)
+        self.a["cash"] -= q * fill + c_in
+        self.a["pos"] = {"sym": sym, "side": side, "qty": q, "entry": fill, "stop": sig["stop"],
+                         "target": sig["target"], "t": t, "buy_cost": c_in, "why": sig["why"]}
         self.a["trades_today"] += 1
         return self.a["pos"]
 
@@ -211,12 +274,12 @@ class Runner:
                 and self.a["trades_today"] < c["max_trades_per_day"]
                 and self.a["pnl_today"] > -c["max_daily_loss"])
 
-    def step(self, date, t, day, inds, idx, live_latest=None):
-        """Process the bar starting at time t for every symbol.
+    def _allowed(self, sig, mdir):
+        if not self.mkt_filter:
+            return True
+        return (sig["side"] == "long" and mdir > 0) or (sig["side"] == "short" and mdir < 0)
 
-        live_latest: None for backtest. In live mode, a dict {sym: latest close}; entries found on
-        older bars are held in 'pending' and filled only at the latest close (what you could
-        actually have done when the run happened)."""
+    def step(self, date, t, day, inds, idx, live_latest=None, nifty=None):
         events = []
         p = self.a["pos"]
         sq = self.cfg.get("square_off", SQUARE_OFF_DEFAULT)
@@ -224,20 +287,22 @@ class Runner:
             i = idx[p["sym"]].get(t)
             if i is not None:
                 b = day[p["sym"]][i]
+                long_ = p.get("side", "long") == "long"
                 if t >= sq:
                     events.append(self._exit(date, t, b["o"], "square-off 15:15"))
-                elif b["l"] <= p["stop"]:
-                    events.append(self._exit(date, t, min(b["o"], p["stop"]), "stop"))
-                elif b["h"] >= p["target"]:
-                    events.append(self._exit(date, t, max(b["o"], p["target"]), "target"))
+                elif (b["l"] <= p["stop"]) if long_ else (b["h"] >= p["stop"]):
+                    events.append(self._exit(date, t, min(b["o"], p["stop"]) if long_ else max(b["o"], p["stop"]), "stop"))
+                elif (b["h"] >= p["target"]) if long_ else (b["l"] <= p["target"]):
+                    events.append(self._exit(date, t, max(b["o"], p["target"]) if long_ else min(b["o"], p["target"]), "target"))
         if self.can_enter(t):
+            mdir = market_dir(nifty, t) if self.mkt_filter else 0
             best = None
             for sym, bars in day.items():
                 i = idx[sym].get(t)
                 if i is None or bars[i]["c"] > self.cfg["max_price"]:
                     continue
-                sig = self.fn(sym, bars, i, inds[sym], date)
-                if sig and (best is None or sig["score"] > best[1]["score"]):
+                sig = self.fn(sym, bars, i, inds[sym], date, self.p)
+                if sig and self._allowed(sig, mdir) and (best is None or sig["score"] > best[1]["score"]):
                     best = (sym, sig, bars[i]["c"])
             if best:
                 if live_latest is None:
@@ -250,7 +315,6 @@ class Runner:
         return events
 
     def live_fill_pending(self, date, t, latest):
-        """Live mode: after stepping the new bars, try pending signals at the latest price."""
         if not self.a["pending"] or not self.can_enter(t):
             self.a["pending"] = {}
             return None
@@ -271,22 +335,39 @@ def index_day(day):
     return idx, times, inds
 
 
-def run_days(days, cfg, names=None):
-    """Backtest: days = [(date, day_dict)] oldest first. Returns {name: account}."""
-    names = names or cfg["strategies"]
-    accts = {n: new_account(cfg["capital"]) for n in names}
+def prepare(days):
+    """[(date, day)] -> list of (date, day_without_index, idx, times, inds, nifty_bars). Reusable across runs."""
+    NIFTY = "^NSEI"
+    out = []
     for date, day in days:
-        idx, times, inds = index_day(day)
-        for n in names:
-            r = Runner(n, accts[n], cfg)
+        nifty = day.get(NIFTY)
+        d = {s: b for s, b in day.items() if s != NIFTY}
+        idx, times, inds = index_day(d)
+        out.append((date, d, idx, times, inds, nifty))
+    return out
+
+
+def run_prepared(prep, cfg, entries):
+    accts = {}
+    specs = [spec(e) for e in entries]
+    for name, _, _ in specs:
+        accts[name] = new_account(cfg["capital"])
+    for date, day, idx, times, inds, nifty in prep:
+        for name, stype, params in specs:
+            r = Runner(name, accts[name], cfg, stype, params)
             r.start_day(date)
             for t in times:
-                r.step(date, t, day, inds, idx)
-            if accts[n]["pos"]:  # data ended before square-off
-                p = accts[n]["pos"]
+                r.step(date, t, day, inds, idx, nifty=nifty)
+            if accts[name]["pos"]:
+                p = accts[name]["pos"]
                 last = day[p["sym"]][-1]
                 r._exit(date, last["t"], last["c"], "end of data")
     return accts
+
+
+def run_days(days, cfg, names=None):
+    """Backtest: days = [(date, day_dict)] oldest first. Returns {name: account}."""
+    return run_prepared(prepare(days), cfg, names or cfg["strategies"])
 
 
 def stats(trades, capital):

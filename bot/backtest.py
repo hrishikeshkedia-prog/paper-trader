@@ -56,7 +56,7 @@ def run(days_data, cfg):
     # choose on the pick period at real capital... unless it barely trades there; use 50k for the choice
     pick = out["runs"][50000]["pick"]
     rnd = pick.get("random", {}).get("stats", {}).get("avg_r") or 0
-    cands = [(n, v["stats"]) for n, v in pick.items() if n != "random" and v["stats"].get("trades", 0) >= 10]
+    cands = [(n, v["stats"]) for n, v in pick.items() if not n.startswith("random") and v["stats"].get("trades", 0) >= 10]
     cands = [(n, s) for n, s in cands if (s.get("avg_r") or -9) > rnd]
     out["chosen"] = max(cands, key=lambda x: x[1]["avg_r"])[0] if cands else None
     return out
@@ -73,8 +73,9 @@ def report(out, cfg):
             lines.append(f"\n### {pname} period\n")
             lines.append(table([(n, v["stats"]) for n, v in per[pname].items()]))
     lines.append("\n## Strategies\n")
-    for n in cfg["strategies"]:
-        lines.append(f"- **{n}**: {core.PLAIN[n]}")
+    for e in cfg["strategies"]:
+        n, ty, pr = core.spec(e)
+        lines.append(f"- **{n}**: {core.PLAIN[ty]}" + (f" Settings: `{json.dumps(pr)}`" if pr else ""))
     lines.append(f"\n**Chosen on the pick period (best average R that beats random, 10+ trades):** {out['chosen'] or 'none - no strategy beat the random baseline'}\n")
     lines.append("\nHow to read: *win %* alone misleads. *profit factor* = money won / money lost (above 1 = profitable). "
                  "*avg R* = average result per trade in units of the amount risked (0.2 means +20% of the risk per trade). "

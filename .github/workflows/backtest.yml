@@ -1,6 +1,8 @@
 name: backtest
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "30 13 * * 5"   # Fridays 19:00 IST: saves the week's 5-minute bars so history grows past 60 days
   push:
     branches: [main]
     paths: ["bot/**", "config.json", "universe.txt", ".github/workflows/backtest.yml"]

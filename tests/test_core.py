@@ -118,3 +118,30 @@ def test_no_broker_code():
             src = open(os.path.join(ROOT, "bot", f)).read().lower()
             for w in ("place_order", "kiteconnect", "dhanhq", "alpaca", "requests.post", "smartapi"):
                 assert w not in src
+
+
+def breakdown_day():
+    bars = flat_day(400)
+    for b in bars[:6]:
+        b.update(h=400.5, l=399)
+    i = [b["t"] for b in bars].index("10:00")
+    for b in bars[i + 1:]:
+        b.update(o=398, h=398.5, l=397.5, c=398)
+    bars[i].update(o=399.5, h=399.6, l=397.8, c=398, v=5000)
+    bars[i + 2].update(o=397.5, h=397.6, l=392, c=392.5)  # target ~ 398 - 2*(400.5-398)= 393
+    return bars
+
+
+def test_short_trade_profits_on_breakdown():
+    e = {"name": "orb_s", "type": "orb", "params": {"side": "short"}}
+    acc = core.run_days([("2026-12-08", {"X": breakdown_day()})], CFG, [e])["orb_s"]
+    tr = acc["trades"][0]
+    assert tr["side"] == "short" and tr["reason"] == "target" and tr["pnl"] > 0
+    assert abs(acc["cash"] - (CFG["capital"] + tr["pnl"])) < 0.01
+
+
+def test_market_filter_blocks_long_on_down_day():
+    nifty = [{"t": b["t"], "o": 24000, "h": 24000, "l": 23900, "c": 23900, "v": 0} for b in flat_day()]
+    e = {"name": "orb_f", "type": "orb", "params": {"mkt_filter": True}}
+    acc = core.run_days([("2026-12-08", {"X": breakout_day("target"), "^NSEI": nifty})], CFG, [e])["orb_f"]
+    assert acc["trades"] == []

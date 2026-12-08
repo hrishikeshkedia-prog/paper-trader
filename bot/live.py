@@ -32,19 +32,24 @@ def run(cfg, day, date, now, accts):
     day = {s: b for s, b in day.items() if b}
     if not day:
         return accts, []
+    events = []
+    nifty = day.get(data.NIFTY)
+    day = {s: b for s, b in day.items() if s != data.NIFTY}
+    if not day:
+        return accts, []
     idx, times, inds = core.index_day(day)
     latest = {s: bars[-1]["c"] for s, bars in day.items()}
-    events = []
-    for n in cfg["strategies"]:
+    for entry in cfg["strategies"]:
+        n, stype, params = core.spec(entry)
         a = accts.setdefault(n, core.new_account(cfg["capital"]))
         if a["pos"] and a["day"] and a["day"] != date:  # left open by a missed run: close at entry (flat) and flag
-            r0 = core.Runner(n, a, cfg)
+            r0 = core.Runner(n, a, cfg, stype, params)
             events.append((n, r0._exit(a["day"], "15:15", a["pos"]["entry"], "closed next day (missed run, flat)")))
-        r = core.Runner(n, a, cfg)
+        r = core.Runner(n, a, cfg, stype, params)
         r.start_day(date)
         new = [t for t in times if a["last_t"] is None or t > a["last_t"]]
         for t in new:
-            for e in r.step(date, t, day, inds, idx, live_latest=latest):
+            for e in r.step(date, t, day, inds, idx, live_latest=latest, nifty=nifty):
                 events.append((n, e))
         if new:
             e = r.live_fill_pending(date, new[-1], latest)
@@ -78,7 +83,8 @@ def write_outputs(cfg, accts, now):
          "## Scoreboard since start\n",
          "| strategy | trades | win % | avg win ₹ | avg loss ₹ | net ₹ (after charges) | return % | profit factor | avg R | max drawdown ₹ | cash now ₹ |",
          "|---|---|---|---|---|---|---|---|---|---|---|"]
-    for n in cfg["strategies"]:
+    for e in cfg["strategies"]:
+        n = core.spec(e)[0]
         a = accts.get(n)
         if not a:
             continue
@@ -104,8 +110,9 @@ def write_outputs(cfg, accts, now):
         L.append(f"- {r['strategy']}: {r['symbol']} {r['qty']} @ {r['entry']} -> {r['exit']} ({r['reason']}), "
                  f"P&L ₹{r['pnl']} after ₹{r['charges']} charges")
     L.append("\n## Strategies\n")
-    for n in cfg["strategies"]:
-        L.append(f"- **{n}**: {core.PLAIN[n]}")
+    for e in cfg["strategies"]:
+        n, ty, pr = core.spec(e)
+        L.append(f"- **{n}**: {core.PLAIN[ty]}" + (f" Settings: `{json.dumps(pr)}`" if pr else ""))
     L.append("\n## How to read this\n")
     L.append("- **Win %** alone misleads: with a 2:1 target you can lose 6 of 10 and still break even.")
     L.append("- **Profit factor** = money won / money lost. Above 1 means profitable after charges.")
@@ -126,7 +133,7 @@ def main():
         print(f"Market closed ({now:%a %H:%M} IST). Nothing to do.")
         return
     date = now.strftime("%Y-%m-%d")
-    allday = data.fetch(data.universe(), "1d", "5m")
+    allday = data.fetch(data.universe() + [data.NIFTY], "1d", "5m")
     day = allday.get(date)
     accts = json.load(open(STATE)) if os.path.exists(STATE) else {}
     if not day:
