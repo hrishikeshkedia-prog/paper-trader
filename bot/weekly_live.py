@@ -1,12 +1,13 @@
 """Live weekly paper portfolio - the Friday rule, run every Friday after the 15:30 close.
 
 Starts from Mitesh's real holdings (at his average buy prices) + ₹3,000 cash, adds ₹1,000 each month,
-and runs four versions side by side:
+and runs five versions side by side:
   friday_trend     - Nifty 50 list; losers sold only when the price falls below its 200-day average
   friday_never     - Nifty 50 list; losers never sold (the original idea)
   friday_trend_500 - like friday_trend, but chooses new buys from the Nifty 500
   friday_trailing  - like friday_trend, but a stock that reaches +5% is not sold: its floor is locked at
                      the higher of +5% and 5% under its best Friday close, and it is sold when it closes at/below that
+  trailing_daily   - like friday_trailing, but the floor is checked after every trading day's close
 All: buy the strongest 6-month risers above their 200-day average, max 5 stocks, buy only while the
 Nifty 50 is above its 200-day average, sell at +5% and pocket half the profit.
 Each run writes a report (results/reports/DATE.md) explaining every trade, the balances, the
@@ -40,11 +41,14 @@ VERSIONS = {
     "friday_never": {"buy": "momentum", "k": 5, "loser": "never", "regime": True},
     "friday_trend_500": {"buy": "momentum", "k": 5, "loser": "trend", "regime": True, "list": "universe500.txt"},
     "friday_trailing": {"buy": "momentum", "k": 5, "loser": "trend", "regime": True, "exit": "trail", "trail": 0.05},
+    "trailing_daily": {"buy": "momentum", "k": 5, "loser": "trend", "regime": True, "exit": "trail", "trail": 0.05,
+                       "daily_floor": "close"},
 }
 LABEL = {"friday_trend": "Nifty 50 list, losers cut below the 200-day average",
          "friday_never": "Nifty 50 list, losers never sold",
          "friday_trend_500": "Nifty 500 list, losers cut below the 200-day average",
-         "friday_trailing": "Nifty 50 list, winners NOT sold at +5% - a trailing floor locks the gain and lets them run; losers cut below the 200-day average"}
+         "friday_trailing": "Nifty 50 list, winners NOT sold at +5% - a trailing floor locks the gain and lets them run; floor checked on Fridays",
+         "trailing_daily": "same as friday_trailing, but the floor is checked EVERY trading day: sold if a day closes at/below it (buys still only on Fridays)"}
 
 
 def params(name):
@@ -84,7 +88,10 @@ def run(m, i, state, only=None):
             st["cash"] += MONTHLY
             st["added"] += MONTHLY
             added_now = MONTHLY
-        evs = weekly.friday_step(m, i, st, params(name))
+        evs = []
+        if VERSIONS[name].get("daily_floor"):
+            evs += weekly.daily_floor_check(m, i, st, mode=VERSIONS[name]["daily_floor"])
+        evs += weekly.friday_step(m, i, st, params(name))
         for e in evs:
             e["week"] = today
         st["trades"].extend(evs)
@@ -152,7 +159,7 @@ def report(m, i, state, events, write=True, count_week=True):
     sm = m.sma(INDEX, 200)[i]
     nifty = px(m, INDEX, i)
     switch_on = not np.isnan(sm) and nifty > sm
-    L = [f"# Weekly comparison of the 4 versions - {today}\n",
+    L = [f"# Weekly comparison of the {len(VERSIONS)} versions - {today}\n",
          "PAPER ONLY - pretend money, no real orders. Rule: every Friday sell anything up 5%+ (half the profit is "
          "pocketed, half reinvested) - except friday_trailing, which lets winners run above a locked floor; deal with "
          "losers by the version's rule; buy the strongest 6-month risers into empty slots (max 5 stocks).\n",
@@ -182,8 +189,10 @@ def report(m, i, state, events, write=True, count_week=True):
     for name in VERSIONS:
         st = state[name]
         L.append(f"\n## {name} - {LABEL[name]}\n")
-        ev = events.get(name, [])
-        L.append(f"### Trades this run ({today})\n")
+        hist = st["history"]
+        since = hist[-2]["date"] if len(hist) >= 2 else ""
+        ev = [t for t in st["trades"] if t.get("week", "") > since]
+        L.append(f"### Trades this week (up to {today})\n")
         if not ev:
             L.append("None." + ("" if switch_on else " (Market switch OFF: no buys.)"))
         for e in ev:
@@ -230,6 +239,34 @@ def report(m, i, state, events, write=True, count_week=True):
     return md
 
 
+def daily_checks(now):
+    """Mon-Thu after the close: run the daily floor check for versions that use it. No buys."""
+    if not os.path.exists(STATE) or now.weekday() >= 5:
+        print("Nothing to check today.")
+        return
+    state = json.load(open(STATE))
+    names = [n for n, p in VERSIONS.items() if p.get("daily_floor") and n in state]
+    syms = sorted({s for n in names for s, h in state[n]["hold"].items() if h.get("floor")})
+    if not syms:
+        print("No locked floors to check today.")
+        return
+    m = Market(daily.fetch_daily(syms + ["^NSEI"], period="1mo"))
+    i = len(m.dates) - 1
+    if m.dates[i] != now.strftime("%Y-%m-%d"):
+        print(f"No price bar for today ({now:%Y-%m-%d}).")
+        return
+    for n in names:
+        st = state[n]
+        if st.get("last_daily") == m.dates[i]:
+            continue
+        evs = weekly.daily_floor_check(m, i, st, mode=VERSIONS[n]["daily_floor"])
+        st["trades"].extend(evs)
+        st["last_daily"] = m.dates[i]
+        for e in evs:
+            print(n, "SELL", e["sym"], e["sell_price"], e["why"])
+    json.dump(state, open(STATE, "w"), indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
@@ -247,7 +284,7 @@ def main():
         else:
             a.force = True
     if not (a.force or a.dry) and now.weekday() != 4:
-        print("Not Friday - nothing to do.")
+        daily_checks(now)
         return
     syms = sorted(set(data.universe()) | set(data.universe("universe500.txt")) | set(START_HOLDINGS))
     d = daily.fetch_daily(syms + ["^NSEI"], period="2y")

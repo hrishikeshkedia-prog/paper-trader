@@ -60,3 +60,18 @@ def test_trailing_keeps_winner_then_sells_on_pullback():
     evs = weekly.friday_step(m, 306, st, p)                                    # 112 <= max(105, 120*0.95=114)
     assert evs and evs[0]["kind"] == "trailing stop" and evs[0]["profit"] > 0
     assert abs(evs[0]["paid"] - evs[0]["profit"] / 2) < 0.02
+
+
+def test_daily_close_floor_sells_midweek():
+    daily = make_daily(320)
+    dates = [r[0] for r in daily["^NSEI"]]
+    path = [100.0] * 300 + [106, 110, 115, 120, 120, 113, 113] + [113] * 13
+    daily["UP"] = [[d, p, p, p, p, 1000] for d, p in zip(dates, path)]
+    m = Market(daily)
+    st = {"cash": 0.0, "pocket": 0.0, "charges": 0.0,
+          "hold": {"UP": {"qty": 10, "entry": 100.0, "i": 290, "date": dates[290], "cost": 1000.0,
+                          "peak": 120.0, "floor": 114.0}}}
+    assert weekly.daily_floor_check(m, 304, st, mode="close") == []        # 120 close: above floor
+    evs = weekly.daily_floor_check(m, 305, st, mode="close")                # 113 close <= 114 floor
+    assert evs and evs[0]["kind"] == "floor hit (daily)" and "UP" not in st["hold"]
+    assert abs(evs[0]["sell_price"] - 113 * 0.999) < 0.01

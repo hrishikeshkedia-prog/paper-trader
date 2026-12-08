@@ -1,7 +1,7 @@
 name: weekly-paper
 on:
   schedule:
-    - cron: "30 10 * * 5"   # Fridays 16:00 IST, after the close
+    - cron: "30 10 * * 1-5"   # 16:00 IST after every close: daily floor checks Mon-Thu, full weekly run + report on Friday
   workflow_dispatch:
   push:
     branches: [main]
@@ -30,7 +30,7 @@ jobs:
           git config user.name "paper-bot"
           git config user.email "paper-bot@users.noreply.github.com"
           git add -A state results README.md
-          if git diff --cached --quiet -- state/weekly.json; then echo "new=no" >> "$GITHUB_OUTPUT"; else echo "new=yes" >> "$GITHUB_OUTPUT"; fi
+          if git diff --cached --quiet -- results/LAST_REPORT; then echo "new=no" >> "$GITHUB_OUTPUT"; else echo "new=yes" >> "$GITHUB_OUTPUT"; fi
           git diff --cached --quiet || (git commit -q -m "weekly paper run $(TZ=Asia/Kolkata date '+%Y-%m-%d')" && git pull -q --rebase && git push -q)
       - name: Post the weekly report as an issue (phone notification in the GitHub app)
         if: steps.save.outputs.new == 'yes'
@@ -38,4 +38,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           d=$(cat results/LAST_REPORT)
-          gh issue create --repo "${{ github.repository }}" --title "Weekly comparison of the 4 versions - $d" --body-file "results/reports/$d.md"
+          gh issue create --repo "${{ github.repository }}" --title "Weekly comparison of the trading versions - $d" --body-file "results/reports/$d.md"
