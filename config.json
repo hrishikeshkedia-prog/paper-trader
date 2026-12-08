@@ -1,0 +1,21 @@
+{
+  "capital": 1000,
+  "max_loss_per_trade": 20,
+  "max_daily_loss": 40,
+  "max_trades_per_day": 5,
+  "max_price": 1000,
+  "slippage_pct": 0.05,
+  "entry_start": "09:45",
+  "entry_end": "14:30",
+  "square_off": "15:15",
+  "strategies": ["orb", "vwap_pullback", "mean_reversion", "random"],
+  "charges": {
+    "brokerage_flat": 20,
+    "brokerage_pct": 0.03,
+    "stt_sell_pct": 0.025,
+    "exchange_txn_pct": 0.00297,
+    "sebi_per_crore": 10,
+    "stamp_buy_pct": 0.003,
+    "gst_pct": 18
+  }
+}

@@ -1,0 +1,22 @@
+name: backtest
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - run: python -m bot.backtest
+      - name: Save results
+        run: |
+          git config user.name "paper-bot"
+          git config user.email "paper-bot@users.noreply.github.com"
+          git add -A results
+          git diff --cached --quiet || (git commit -q -m "backtest $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M') IST" && git pull -q --rebase && git push -q)
