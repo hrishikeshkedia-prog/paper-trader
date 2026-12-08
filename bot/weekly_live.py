@@ -2,27 +2,33 @@
 
 Starts from Mitesh's real holdings (at his average buy prices) + ₹3,000 cash, adds ₹1,000 each month,
 and runs three versions side by side:
-  friday_trend - losers are sold only when the price falls below its 200-day average
-  friday_never - losers are never sold (the original idea)
-  friday_trend_500 - like friday_trend, but chooses new buys from the Nifty 500 instead of the Nifty 50
-Both: buy the strongest 6-month risers above their 200-day average, max 5 stocks, buy only while the
+  friday_trend     - Nifty 50 list; losers sold only when the price falls below its 200-day average
+  friday_never     - Nifty 50 list; losers never sold (the original idea)
+  friday_trend_500 - like friday_trend, but chooses new buys from the Nifty 500
+All: buy the strongest 6-month risers above their 200-day average, max 5 stocks, buy only while the
 Nifty 50 is above its 200-day average, sell at +5% and pocket half the profit.
+Each run writes a report (results/reports/DATE.md) explaining every trade, the balances, the
+comparison with the Nifty, and what sold stocks did after they were sold.
 PAPER ONLY - nothing here can place an order.
 
-    python -m bot.weekly_live            # acts only if today is a trading day that ends the week
-    python -m bot.weekly_live --force
+    python -m bot.weekly_live                  # acts only on Fridays (with a price bar for today)
+    python -m bot.weekly_live --start-if-new   # first-ever run on any day (no-op once started), else dry
+    python -m bot.weekly_live --dry            # download and show, save nothing
 """
 import argparse
-import datetime
 import json
+import math
 import os
 
+import numpy as np
+
 from . import daily, data, weekly
-from .swing import Market
+from .swing import INDEX, Market
 
 ROOT = data.ROOT
 STATE = os.path.join(ROOT, "state", "weekly.json")
 OUT = os.path.join(ROOT, "results", "weekly-live.md")
+REPORTS = os.path.join(ROOT, "results", "reports")
 
 START_HOLDINGS = {"MOTHERSON": (30, 156.30), "GROWW": (60, 180.475), "BEL": (15, 402.80), "SBIN": (20, 1156.10)}
 START_CASH = 3000.0
@@ -43,76 +49,146 @@ def params(name):
     return p
 
 
-def seed(today):
-    return {"cash": START_CASH, "pocket": 0.0, "charges": 0.0, "started": today, "month": today[:7],
-            "added": 0.0, "trades": [],
-            "hold": {s: {"qty": q, "entry": px, "date": today, "cost": q * px} for s, (q, px) in START_HOLDINGS.items()}}
-
-
 def px(m, s, i):
-    import math
     v = float(m.c[s][i]) if s in m.c else float("nan")
     return None if math.isnan(v) else v
+
+
+def seed(today):
+    return {"cash": START_CASH, "pocket": 0.0, "charges": 0.0, "started": today, "month": today[:7],
+            "added": 0.0, "trades": [], "history": [],
+            "hold": {s: {"qty": q, "entry": p, "date": today, "cost": q * p} for s, (q, p) in START_HOLDINGS.items()}}
+
+
+def invested(st):
+    return sum(q * p for q, p in START_HOLDINGS.values()) + START_CASH + st["added"]
+
+
+def value(m, i, st):
+    return st["cash"] + sum(h["qty"] * (px(m, s, i) or h["entry"]) for s, h in st["hold"].items())
 
 
 def run(m, i, state):
     today = m.dates[i]
     events = {}
-    for name, p in VERSIONS.items():
+    for name in VERSIONS:
         st = state.setdefault(name, seed(today))
+        st.setdefault("history", [])
+        added_now = 0.0
         if today[:7] != st["month"]:
             st["month"] = today[:7]
             st["cash"] += MONTHLY
             st["added"] += MONTHLY
+            added_now = MONTHLY
         evs = weekly.friday_step(m, i, st, params(name))
         for e in evs:
             e["week"] = today
         st["trades"].extend(evs)
+        st["history"].append({"date": today, "value": round(value(m, i, st), 2), "pocket": round(st["pocket"], 2),
+                              "invested": round(invested(st), 2), "nifty": px(m, INDEX, i), "added": added_now})
         events[name] = evs
     return events
 
 
+def fmt(x):
+    return f"₹{x:,.0f}"
+
+
 def report(m, i, state, events, write=True):
     today = m.dates[i]
-    L = [f"# Weekly paper portfolio (Friday rule) - last run {today}\n",
-         "PAPER ONLY. Started from your holdings at your average prices + ₹3,000; ₹1,000 added each month. "
-         "Sell at +5% (half the profit pocketed); buy the strongest 6-month risers; max 5 stocks.\n"]
-    for name, p in VERSIONS.items():
+    sm = m.sma(INDEX, 200)[i]
+    nifty = px(m, INDEX, i)
+    switch_on = not np.isnan(sm) and nifty > sm
+    L = [f"# Weekly report - {today}\n",
+         "PAPER ONLY - pretend money, no real orders. Rule: every Friday sell anything up 5%+ (half the profit is "
+         "pocketed, half reinvested); deal with losers by the version's rule; buy the strongest 6-month risers "
+         "into empty slots (max 5 stocks).\n",
+         f"**Market switch:** Nifty 50 at {nifty:,.0f} vs its 200-day average {sm:,.0f} -> "
+         + ("**ON** (new buys allowed)." if switch_on else "**OFF** (Nifty below its average, so no new buys this week; cash waits)."),
+         "\n## Scoreboard\n",
+         "| version | money put in | value now | pocketed (total) | total gain incl. pocketed | this week | trades closed | profitable |",
+         "|---|---|---|---|---|---|---|---|"]
+    for name in VERSIONS:
         st = state[name]
-        val = {s: h["qty"] * (px(m, s, i) or h["entry"]) for s, h in st["hold"].items()}
-        invested = sum(q * px for q, px in START_HOLDINGS.values()) + START_CASH + st["added"]
-        total = st["cash"] + sum(val.values())
+        h = st["history"]
+        inv, val = invested(st), value(m, i, st)
+        gain = val + st["pocket"] - inv
+        week = ""
+        if len(h) >= 2:
+            prev = h[-2]
+            wk = (val + st["pocket"] - h[-1]["added"]) - (prev["value"] + prev["pocket"])
+            week = f"{fmt(wk)} ({wk / (prev['value'] + prev['pocket']) * 100:+.1f}%)"
         closed = [t for t in st["trades"] if "profit" in t]
         wins = [t for t in closed if t["profit"] > 0]
-        L.append(f"## {name} - {LABEL[name]}\n")
-        L.append(f"- Money put in: ₹{invested:,.0f} | Value now: ₹{total:,.0f} | Pocketed so far: **₹{st['pocket']:,.0f}** | "
-                 f"Total gain incl. pocketed: ₹{total + st['pocket'] - invested:,.0f} ({(total + st['pocket']) / invested * 100 - 100:+.1f}%)")
-        L.append(f"- Closed trades: {len(closed)}, profitable: {len(wins)} | Cash: ₹{st['cash']:,.0f} | Charges paid: ₹{st['charges']:,.0f}")
-        L.append("\n| stock | qty | bought | buy price | price now | change % |\n|---|---|---|---|---|---|")
-        for s, h in sorted(st["hold"].items()):
-            now = px(m, s, i)
-            L.append(f"| {s} | {h['qty']} | {h.get('date', '')} | {h['entry']:.2f} | "
-                     + (f"{now:.2f} | {(now / h['entry'] - 1) * 100:+.1f} |" if now else "no price today | |"))
+        L.append(f"| {name} | {fmt(inv)} | {fmt(val)} | **{fmt(st['pocket'])}** | {fmt(gain)} ({gain / inv * 100:+.1f}%) | "
+                 f"{week or 'first week'} | {len(closed)} | {len(wins)} |")
+    first = state[next(iter(VERSIONS))]["history"][0]
+    if first.get("nifty") and nifty:
+        L.append(f"\nNifty 50 since start ({first['date']}): {(nifty / first['nifty'] - 1) * 100:+.1f}% "
+                 "(compare with each version's total gain %).")
+
+    for name in VERSIONS:
+        st = state[name]
+        L.append(f"\n## {name} - {LABEL[name]}\n")
         ev = events.get(name, [])
-        L.append(f"\n**This week's actions ({today}):** " + ("none" if not ev else ""))
+        L.append(f"### Trades this run ({today})\n")
+        if not ev:
+            L.append("None." + ("" if switch_on else " (Market switch OFF: no buys.)"))
         for e in ev:
             if "bought" in e:
-                L.append(f"- BUY {e['qty']} {e['bought']} @ ₹{e['price']}")
+                L.append(f"- **BUY** {e['qty']} {e['bought']} @ ₹{e['price']:,} = {fmt(e['qty'] * e['price'])}. Why: {e['why']}.")
             else:
-                L.append(f"- SELL {e['qty']} {e['sym']} @ ₹{e['sell_price']} ({e['kind']}, {e['ret_pct']:+.1f}%, profit ₹{e['profit']}, pocketed ₹{e['paid']})")
-        L.append("")
+                L.append(f"- **SELL** {e['qty']} {e['sym']} @ ₹{e['sell_price']:,} (bought ₹{e['buy_price']:,} on {e['buy']}, "
+                         f"held {e['weeks']:.0f} weeks): {e['ret_pct']:+.1f}%, profit {fmt(e['profit'])}, pocketed {fmt(e['paid'])}. "
+                         f"Why: {e.get('why', e['kind'])}.")
+        L.append("\n### Holdings and balance at the close\n")
+        L.append("| stock | qty | bought on | buy price | price now | change | value |\n|---|---|---|---|---|---|---|")
+        for s, h in sorted(st["hold"].items()):
+            now = px(m, s, i)
+            L.append(f"| {s} | {h['qty']} | {h.get('date', '')} | {h['entry']:,.2f} | "
+                     + (f"{now:,.2f} | {(now / h['entry'] - 1) * 100:+.1f}% | {fmt(h['qty'] * now)} |" if now
+                        else f"no price | | {fmt(h['qty'] * h['entry'])} |"))
+        L.append(f"| cash | | | | | | {fmt(st['cash'])} |")
+        L.append(f"| **total** | | | | | | **{fmt(value(m, i, st))}** |")
+        L.append(f"\nPocketed so far: **{fmt(st['pocket'])}** | Charges paid so far: {fmt(st['charges'])}")
+        sold = [t for t in st["trades"] if "profit" in t]
+        if sold:
+            L.append("\n### After the sale: profit missed or saved\n")
+            L.append("| stock | sold on | sold at | price now | move since sale | on those shares |\n|---|---|---|---|---|---|")
+            missed = 0.0
+            for t in sold[-15:]:
+                now = px(m, t["sym"], i)
+                if not now:
+                    continue
+                diff = (now - t["sell_price"]) * t["qty"]
+                missed += diff
+                L.append(f"| {t['sym']} | {t['sell']} | {t['sell_price']:,.2f} | {now:,.2f} | {(now / t['sell_price'] - 1) * 100:+.1f}% | "
+                         f"{'missed ' if diff > 0 else 'saved '}{fmt(abs(diff))} |")
+            L.append(f"\nNet across these sales: {'missed' if missed > 0 else 'saved'} **{fmt(abs(missed))}** by selling instead of holding until today.")
+    L.append("\n---\n**How to read:** *pocketed* = half of each winning trade's profit, taken out for you. *Total gain* counts "
+             "pocketed money plus what's still invested, minus everything put in. *Missed/saved* compares each sale with "
+             "today's price: positive moves after a sale are profit the +5% rule left behind.")
+    md = "\n".join(L)
     if write:
-        os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        open(OUT, "w").write("\n".join(L))
-    return "\n".join(L)
+        os.makedirs(REPORTS, exist_ok=True)
+        open(os.path.join(REPORTS, f"{today}.md"), "w").write(md)
+        open(OUT, "w").write(md)
+    return md
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--dry", action="store_true", help="download and show what would happen, save nothing")
+    ap.add_argument("--start-if-new", action="store_true", help="start on any day if never started, else dry")
     a = ap.parse_args()
     now = data.now_ist()
+    started = os.path.exists(STATE)
+    if a.start_if_new:
+        if started:
+            a.dry = True
+        else:
+            a.force = True
     if not (a.force or a.dry) and now.weekday() != 4:
         print("Not Friday - nothing to do.")
         return
@@ -122,14 +198,14 @@ def main():
     i = len(m.dates) - 1
     print(f"Downloaded {len(d)} symbols, last bar {m.dates[i]}")
     if a.dry:
-        st = {}
+        st = json.load(open(STATE)) if started else {}
         print(report(m, i, st, run(m, i, st), write=False))
         return
-    if not a.force and not a.dry and m.dates[i] != now.strftime("%Y-%m-%d"):
+    if not a.force and m.dates[i] != now.strftime("%Y-%m-%d"):
         print(f"No price bar for today ({now:%Y-%m-%d}); market holiday or data not ready.")
         return
-    state = json.load(open(STATE)) if os.path.exists(STATE) else {}
-    if any(st.get("last_run") == m.dates[i] for st in state.values()) and not a.force:
+    state = json.load(open(STATE)) if started else {}
+    if any(st.get("last_run") == m.dates[i] for st in state.values()):
         print("Already ran for", m.dates[i])
         return
     events = run(m, i, state)
@@ -138,6 +214,7 @@ def main():
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     json.dump(state, open(STATE, "w"), indent=1)
     print(report(m, i, state, events))
+    open(os.path.join(ROOT, "results", "LAST_REPORT"), "w").write(m.dates[i])
     from . import live  # refresh the README so the weekly section shows up straight away
     cfg = json.load(open(os.path.join(ROOT, "config.json")))
     accts = json.load(open(live.STATE)) if os.path.exists(live.STATE) else {}

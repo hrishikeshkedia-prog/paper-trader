@@ -101,7 +101,14 @@ def friday_step(m, i, st, p, target=0.05, payout=0.5):
             paid = payout * profit if profit > 0 else 0.0
             st["pocket"] += paid
             st["cash"] += v - cst - paid
-            out.append({"sym": s, "qty": pos["qty"], "buy": m.dates[bi], "sell": d, "weeks": round(weeks, 1),
+            if win:
+                why = f"reached the +{target * 100:.0f}% target ({(c / pos['entry'] - 1) * 100:+.1f}% from the buy price)"
+            else:
+                sm = m.sma(s, 200)[i]
+                why = (f"down {(c / pos['entry'] - 1) * 100:.1f}% and the price {c:.2f} fell below its 200-day average {sm:.2f}"
+                       if p["loser"] in ("trend", "trend+time26") and not np.isnan(sm) and c < sm
+                       else f"down {(c / pos['entry'] - 1) * 100:.1f}% after {weeks:.0f} weeks (loser rule: {p['loser']})")
+            out.append({"sym": s, "qty": pos["qty"], "buy": m.dates[bi], "sell": d, "weeks": round(weeks, 1), "why": why,
                         "buy_price": round(pos["entry"], 2), "sell_price": round(fill, 2),
                         "ret_pct": round((v - cst) / pos["cost"] * 100 - 100, 2), "profit": round(profit, 2),
                         "paid": round(paid, 2), "kind": "target" if win else "cut loss" if profit < 0 else "sold"})
@@ -111,7 +118,8 @@ def friday_step(m, i, st, p, target=0.05, payout=0.5):
         if free > 0:
             eq = st["cash"] + sum(h["qty"] * m.c[s][i] for s, h in hold.items() if s in m.c and not np.isnan(m.c[s][i]))
             slot = eq / p["k"]
-            for s in candidates(m, i, p, set(hold))[:free]:
+            cands = candidates(m, i, p, set(hold))
+            for rank, s in enumerate(cands[:free], 1):
                 fill = m.c[s][i] * (1 + CH["slip_pct"] / 100)
                 q = math.floor(min(slot, st["cash"]) / (fill * 1.0003))
                 if q < 1:
@@ -121,7 +129,11 @@ def friday_step(m, i, st, p, target=0.05, payout=0.5):
                 st["cash"] -= v + cst
                 st["charges"] += cst
                 hold[s] = {"qty": q, "entry": fill, "i": i, "date": d, "cost": v + cst}
-                out.append({"bought": s, "qty": q, "price": round(fill, 2), "date": d})
+                r6 = m.ret(s, i, 126)
+                sm = m.sma(s, 200)[i]
+                why = (f"#{rank} strongest riser: up {r6 * 100:.0f}% over 6 months, price {m.c[s][i]:.2f} above its 200-day average {sm:.2f}"
+                       if p["buy"] != "random" else "random pick")
+                out.append({"bought": s, "qty": q, "price": round(fill, 2), "date": d, "why": why})
     return out
 
 

@@ -5,9 +5,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["bot/weekly_live.py", "universe500.txt", ".github/workflows/weekly.yml"]
+    paths: ["bot/weekly_live.py", "bot/weekly.py", "universe500.txt", ".github/workflows/weekly.yml"]
 permissions:
   contents: write
+  issues: write
 concurrency:
   group: paper-trade
   cancel-in-progress: false
@@ -21,10 +22,20 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt
-      - run: python -m bot.weekly_live ${{ github.event_name == 'push' && '--dry' || '' }}
+      # On a code push: start the portfolio if it has never started, otherwise only a dry run.
+      - run: python -m bot.weekly_live ${{ github.event_name == 'push' && '--start-if-new' || '' }}
       - name: Save results
+        id: save
         run: |
           git config user.name "paper-bot"
           git config user.email "paper-bot@users.noreply.github.com"
           git add -A state results README.md
+          if git diff --cached --quiet -- state/weekly.json; then echo "new=no" >> "$GITHUB_OUTPUT"; else echo "new=yes" >> "$GITHUB_OUTPUT"; fi
           git diff --cached --quiet || (git commit -q -m "weekly paper run $(TZ=Asia/Kolkata date '+%Y-%m-%d')" && git pull -q --rebase && git push -q)
+      - name: Post the weekly report as an issue (phone notification in the GitHub app)
+        if: steps.save.outputs.new == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          d=$(cat results/LAST_REPORT)
+          gh issue create --repo "${{ github.repository }}" --title "Weekly paper report $d" --body-file "results/reports/$d.md"
