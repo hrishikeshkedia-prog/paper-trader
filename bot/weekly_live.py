@@ -217,6 +217,7 @@ def main():
         if started:
             missing = [n for n in VERSIONS if n not in json.load(open(STATE))]
             a.dry = not missing
+            a.force = bool(missing)
         else:
             a.force = True
     if not (a.force or a.dry) and now.weekday() != 4:
