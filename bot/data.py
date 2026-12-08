@@ -8,8 +8,8 @@ IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def universe():
-    with open(os.path.join(ROOT, "universe.txt")) as f:
+def universe(name="universe.txt"):
+    with open(os.path.join(ROOT, name)) as f:
         return [l.strip() for l in f if l.strip() and not l.startswith("#")]
 
 

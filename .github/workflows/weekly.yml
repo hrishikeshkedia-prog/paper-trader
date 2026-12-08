@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: "30 10 * * 5"   # Fridays 16:00 IST, after the close
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["bot/weekly_live.py", "universe500.txt", ".github/workflows/weekly.yml"]
 permissions:
   contents: write
 concurrency:
@@ -18,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt
-      - run: python -m bot.weekly_live
+      - run: python -m bot.weekly_live ${{ github.event_name == 'push' && '--dry' || '' }}
       - name: Save results
         run: |
           git config user.name "paper-bot"

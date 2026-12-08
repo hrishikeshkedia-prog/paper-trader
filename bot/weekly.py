@@ -53,8 +53,9 @@ def loser_sell(m, s, i, pos, rule, weeks_held):
 
 def candidates(m, i, p, held):
     out = []
+    uni = p.get("universe")
     for s in m.syms:
-        if s in held:
+        if s in held or (uni is not None and s not in uni):
             continue
         c = m.c[s][i]
         if np.isnan(c) or i < 260:

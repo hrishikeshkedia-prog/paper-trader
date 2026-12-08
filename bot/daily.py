@@ -10,10 +10,10 @@ EXTRA = ["^NSEI", "NIFTYBEES"]
 PATH = os.path.join(data.ROOT, "data", "daily.json.gz")
 
 
-def fetch_daily(symbols):
+def fetch_daily(symbols, period="max"):
     import yfinance as yf
     tick = [s if s.startswith("^") else s + ".NS" for s in symbols]
-    df = yf.download(tick, period="max", interval="1d", group_by="ticker", auto_adjust=True,
+    df = yf.download(tick, period=period, interval="1d", group_by="ticker", auto_adjust=True,
                      threads=True, progress=False)
     out = {}
     for s, tk in zip(symbols, tick):
