@@ -1,4 +1,5 @@
-"""Live weekly paper portfolio - the Friday rule, run every Friday after the 15:30 close.
+"""Live weekly paper portfolio - the Friday rule, run every Friday at about 15:00-15:15 IST on LIVE prices,
+before the 15:30 close (so the list could be acted on for real before the market shuts).
 
 Starts from Mitesh's real holdings (at his average buy prices) + ₹3,000 cash, adds ₹1,000 each month,
 and runs five versions side by side:
@@ -154,12 +155,14 @@ def comparison(m, i, state, today, write, count_week):
     return L
 
 
-def report(m, i, state, events, write=True, count_week=True):
+def report(m, i, state, events, write=True, count_week=True, asof=None):
     today = m.dates[i]
     sm = m.sma(INDEX, 200)[i]
     nifty = px(m, INDEX, i)
     switch_on = not np.isnan(sm) and nifty > sm
     L = [f"# Weekly comparison of the {len(VERSIONS)} versions - {today}\n",
+         f"Prices: live market prices taken at about {asof} IST, before the 15:30 close (Yahoo Finance, can lag a few minutes) - "
+         "not the official closing price.\n" if asof else "",
          "PAPER ONLY - pretend money, no real orders. Rule: every Friday sell anything up 5%+ (half the profit is "
          "pocketed, half reinvested) - except friday_trailing, which lets winners run above a locked floor; deal with "
          "losers by the version's rule; buy the strongest 6-month risers into empty slots (max 5 stocks).\n",
@@ -240,7 +243,7 @@ def report(m, i, state, events, write=True, count_week=True):
 
 
 def daily_checks(now):
-    """Mon-Thu after the close: run the daily floor check for versions that use it. No buys."""
+    """Mon-Thu at about 15:00 IST: daily floor check on live prices for versions that use it. No buys."""
     if not os.path.exists(STATE) or now.weekday() >= 5:
         print("Nothing to check today.")
         return
@@ -293,7 +296,7 @@ def main():
     print(f"Downloaded {len(d)} symbols, last bar {m.dates[i]}")
     if a.dry:
         st = json.load(open(STATE)) if started else {}
-        print(report(m, i, st, run(m, i, st), write=False))
+        print(report(m, i, st, run(m, i, st), write=False, asof=now.strftime('%H:%M')))
         return
     if not a.force and m.dates[i] != now.strftime("%Y-%m-%d"):
         print(f"No price bar for today ({now:%Y-%m-%d}); market holiday or data not ready.")
@@ -310,7 +313,7 @@ def main():
         st["last_run"] = m.dates[i]
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     json.dump(state, open(STATE, "w"), indent=1)
-    print(report(m, i, state, events, count_week=not missing))
+    print(report(m, i, state, events, count_week=not missing, asof=now.strftime('%H:%M')))
     open(os.path.join(ROOT, "results", "LAST_REPORT"), "w").write(m.dates[i])
     from . import live  # refresh the README so the weekly section shows up straight away
     cfg = json.load(open(os.path.join(ROOT, "config.json")))
