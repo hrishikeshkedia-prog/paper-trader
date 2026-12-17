@@ -1,0 +1,42 @@
+{
+ "orb": {
+  "cash": 1000.0,
+  "pos": null,
+  "day": "2026-12-17",
+  "trades_today": 0,
+  "pnl_today": 0.0,
+  "last_t": "14:35",
+  "trades": [],
+  "pending": {}
+ },
+ "vwap_pullback": {
+  "cash": 1000.0,
+  "pos": null,
+  "day": "2026-12-17",
+  "trades_today": 0,
+  "pnl_today": 0.0,
+  "last_t": "14:35",
+  "trades": [],
+  "pending": {}
+ },
+ "mean_reversion": {
+  "cash": 1000.0,
+  "pos": null,
+  "day": "2026-12-17",
+  "trades_today": 0,
+  "pnl_today": 0.0,
+  "last_t": "14:35",
+  "trades": [],
+  "pending": {}
+ },
+ "random": {
+  "cash": 1000.0,
+  "pos": null,
+  "day": "2026-12-17",
+  "trades_today": 0,
+  "pnl_today": 0.0,
+  "last_t": "14:35",
+  "trades": [],
+  "pending": {}
+ }
+}
