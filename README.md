@@ -1,171 +1,175 @@
-# Weekly comparison of the 5 versions - 2026-12-08
+# Weekly comparison of the 5 versions - 2026-12-18
+
+Prices: live market prices taken at about 21:23 IST, before the 15:30 close (Yahoo Finance, can lag a few minutes) - not the official closing price.
 
 PAPER ONLY - pretend money, no real orders. Rule: every Friday sell anything up 5%+ (half the profit is pocketed, half reinvested) - except friday_trailing, which lets winners run above a locked floor; deal with losers by the version's rule; buy the strongest 6-month risers into empty slots (max 5 stocks).
 
-**Market switch:** Nifty 50 at 25,935 vs its 200-day average 24,005 -> **ON** (new buys allowed).
+**Market switch:** Nifty 50 at 25,729 vs its 200-day average 24,013 -> **ON** (new buys allowed).
 
 ## Head-to-head (since each version started)
 
 | rank | version | total gain % | pocketed | worst fall % | money stuck in losers % | profitable trades | weeks in 1st place |
 |---|---|---|---|---|---|---|---|
-| 1 | trailing_daily | +6.4% | ₹0 | 0.0 | 0 | - | 0 |
-| 2 | friday_trailing | +6.4% | ₹0 | 0.0 | 0 | - | 0 |
-| 3 | friday_trend_500 | +6.2% | ₹1,782 | 0.0 | 0 | 2/2 | 0 |
-| 4 | friday_trend | +6.2% | ₹1,782 | 0.0 | 0 | 2/2 | 0 |
-| 5 | friday_never | +6.2% | ₹1,782 | 0.0 | 0 | 2/2 | 0 |
+| 1 | trailing_daily | +8.0% | ₹0 | 0.0 | 0 | - | 1 |
+| 2 | friday_trailing | +8.0% | ₹0 | 0.0 | 0 | - | 0 |
+| 3 | friday_trend | +7.6% | ₹2,138 | 0.0 | 0 | 3/3 | 0 |
+| 4 | friday_never | +7.6% | ₹2,138 | 0.0 | 0 | 3/3 | 0 |
+| 5 | friday_trend_500 | +7.6% | ₹2,090 | 0.0 | 0 | 3/3 | 0 |
 
 Leader this week: **trailing_daily**. Early weeks mean little - judge on many weeks, worst fall and money stuck, not just gain.
 
-**Final verdict on 17 March 2027** (the day after your boards): 14 weeks to go.
+**Final verdict on 17 March 2027** (the day after your boards): 12 weeks to go.
 
 ### Week by week: total gain % (incl. pocketed)
 
 | week | friday_trend | friday_never | friday_trend_500 | friday_trailing | trailing_daily | Nifty 50 |
 |---|---|---|---|---|---|---|
 | 2026-12-08 | +6.2% | +6.2% | +6.2% | +6.4% | +6.4% | +0.0% |
+| 2026-12-18 | +7.6% | +7.6% | +7.6% | +8.0% | +8.0% | -0.8% |
 
 ## Money details
 
 | version | money put in | value now | pocketed (total) | total gain incl. pocketed | this week | trades closed | profitable |
 |---|---|---|---|---|---|---|---|
-| friday_trend | ₹47,682 | ₹48,857 | **₹1,782** | ₹2,957 (+6.2%) | first week | 2 | 2 |
-| friday_never | ₹47,682 | ₹48,857 | **₹1,782** | ₹2,957 (+6.2%) | first week | 2 | 2 |
-| friday_trend_500 | ₹47,682 | ₹48,859 | **₹1,782** | ₹2,959 (+6.2%) | first week | 2 | 2 |
-| friday_trailing | ₹47,682 | ₹50,744 | **₹0** | ₹3,063 (+6.4%) | first week | 0 | 0 |
-| trailing_daily | ₹47,682 | ₹50,744 | **₹0** | ₹3,063 (+6.4%) | first week | 0 | 0 |
+| friday_trend | ₹47,682 | ₹49,178 | **₹2,138** | ₹3,634 (+7.6%) | ₹678 (+1.3%) | 3 | 3 |
+| friday_never | ₹47,682 | ₹49,178 | **₹2,138** | ₹3,634 (+7.6%) | ₹678 (+1.3%) | 3 | 3 |
+| friday_trend_500 | ₹47,682 | ₹49,213 | **₹2,090** | ₹3,621 (+7.6%) | ₹662 (+1.3%) | 3 | 3 |
+| friday_trailing | ₹47,682 | ₹51,490 | **₹0** | ₹3,809 (+8.0%) | ₹746 (+1.5%) | 0 | 0 |
+| trailing_daily | ₹47,682 | ₹51,490 | **₹0** | ₹3,809 (+8.0%) | ₹746 (+1.5%) | 0 | 0 |
 
-Nifty 50 since start (2026-12-08): +0.0%.
+Nifty 50 since start (2026-12-08): -0.8%.
 
 ## friday_trend - Nifty 50 list, losers cut below the 200-day average
 
-### Trades this week (up to 2026-12-08)
+### Trades this week (up to 2026-12-18)
 
-- **SELL** 30 MOTHERSON @ ₹164.84 (bought ₹156.3 on 2026-12-08, held 0 weeks): +5.0%, profit ₹235, pocketed ₹118. Why: reached the +5% target (+5.6% from the buy price).
-- **SELL** 60 GROWW @ ₹236.45 (bought ₹180.47 on 2026-12-08, held 0 weeks): +30.7%, profit ₹3,328, pocketed ₹1,664. Why: reached the +5% target (+31.1% from the buy price).
-- **BUY** 25 ETERNAL @ ₹379.78 = ₹9,494. Why: #1 strongest riser: up 48% over 6 months, price 379.40 above its 200-day average 290.89.
-- **BUY** 18 KOTAKBANK @ ₹519.32 = ₹9,348. Why: #2 strongest riser: up 38% over 6 months, price 518.80 above its 200-day average 409.93.
+- **SELL** 25 ETERNAL @ ₹409.84 (bought ₹379.78 on 2026-12-17, held 0 weeks): +7.5%, profit ₹714, pocketed ₹357. Why: reached the +5% target (+8.0% from the buy price).
+- **BUY** 23 ETERNAL @ ₹410.66 = ₹9,445. Why: #1 strongest riser: up 59% over 6 months, price 410.25 above its 200-day average 296.22.
+- **BUY** 1 TECHM @ ₹961.76 = ₹962. Why: #2 strongest riser: up 36% over 6 months, price 960.80 above its 200-day average 768.05.
 
 ### Holdings and balance at the close
 
 | stock | qty | bought on | buy price | price now | change | locked floor | value |
 |---|---|---|---|---|---|---|---|
-| BEL | 15 | 2026-12-08 | 402.80 | 409.25 | +1.6% |  | ₹6,139 |
-| ETERNAL | 25 | 2026-12-08 | 379.78 | 379.40 | -0.1% |  | ₹9,485 |
-| KOTAKBANK | 18 | 2026-12-08 | 519.32 | 518.80 | -0.1% |  | ₹9,338 |
-| SBIN | 20 | 2026-12-08 | 1,156.10 | 1,123.00 | -2.9% |  | ₹22,460 |
-| cash | | | | | | | ₹1,434 |
-| **total** | | | | | | | **₹48,857** |
+| BEL | 15 | 2026-12-08 | 402.80 | 419.20 | +4.1% |  | ₹6,288 |
+| ETERNAL | 23 | 2026-12-18 | 410.66 | 410.25 | -0.1% |  | ₹9,436 |
+| KOTAKBANK | 18 | 2026-12-08 | 519.32 | 520.85 | +0.3% |  | ₹9,375 |
+| SBIN | 20 | 2026-12-08 | 1,156.10 | 1,112.00 | -3.8% |  | ₹22,240 |
+| TECHM | 1 | 2026-12-18 | 961.76 | 960.80 | -0.1% |  | ₹961 |
+| cash | | | | | | | ₹878 |
+| **total** | | | | | | | **₹49,178** |
 
-Pocketed so far: **₹1,782** | Charges paid so far: ₹74
+Pocketed so far: **₹2,138** | Charges paid so far: ₹113
 
 ### After the sale: profit missed or saved
 
 | stock | sold on | sold at | price now | move since sale | on those shares |
 |---|---|---|---|---|---|
-| MOTHERSON | 2026-12-08 | 164.84 | 165.00 | +0.1% | missed ₹5 |
-| GROWW | 2026-12-08 | 236.45 | 236.69 | +0.1% | missed ₹14 |
+| MOTHERSON | 2026-12-08 | 164.84 | 166.17 | +0.8% | missed ₹40 |
+| GROWW | 2026-12-08 | 236.45 | 246.12 | +4.1% | missed ₹580 |
+| ETERNAL | 2026-12-18 | 409.84 | 410.25 | +0.1% | missed ₹10 |
 
-Net across these sales: missed **₹19** by selling instead of holding until today.
+Net across these sales: missed **₹630** by selling instead of holding until today.
 
 ## friday_never - Nifty 50 list, losers never sold
 
-### Trades this week (up to 2026-12-08)
+### Trades this week (up to 2026-12-18)
 
-- **SELL** 30 MOTHERSON @ ₹164.84 (bought ₹156.3 on 2026-12-08, held 0 weeks): +5.0%, profit ₹235, pocketed ₹118. Why: reached the +5% target (+5.6% from the buy price).
-- **SELL** 60 GROWW @ ₹236.45 (bought ₹180.47 on 2026-12-08, held 0 weeks): +30.7%, profit ₹3,328, pocketed ₹1,664. Why: reached the +5% target (+31.1% from the buy price).
-- **BUY** 25 ETERNAL @ ₹379.78 = ₹9,494. Why: #1 strongest riser: up 48% over 6 months, price 379.40 above its 200-day average 290.89.
-- **BUY** 18 KOTAKBANK @ ₹519.32 = ₹9,348. Why: #2 strongest riser: up 38% over 6 months, price 518.80 above its 200-day average 409.93.
+- **SELL** 25 ETERNAL @ ₹409.84 (bought ₹379.78 on 2026-12-17, held 0 weeks): +7.5%, profit ₹714, pocketed ₹357. Why: reached the +5% target (+8.0% from the buy price).
+- **BUY** 23 ETERNAL @ ₹410.66 = ₹9,445. Why: #1 strongest riser: up 59% over 6 months, price 410.25 above its 200-day average 296.22.
+- **BUY** 1 TECHM @ ₹961.76 = ₹962. Why: #2 strongest riser: up 36% over 6 months, price 960.80 above its 200-day average 768.05.
 
 ### Holdings and balance at the close
 
 | stock | qty | bought on | buy price | price now | change | locked floor | value |
 |---|---|---|---|---|---|---|---|
-| BEL | 15 | 2026-12-08 | 402.80 | 409.25 | +1.6% |  | ₹6,139 |
-| ETERNAL | 25 | 2026-12-08 | 379.78 | 379.40 | -0.1% |  | ₹9,485 |
-| KOTAKBANK | 18 | 2026-12-08 | 519.32 | 518.80 | -0.1% |  | ₹9,338 |
-| SBIN | 20 | 2026-12-08 | 1,156.10 | 1,123.00 | -2.9% |  | ₹22,460 |
-| cash | | | | | | | ₹1,434 |
-| **total** | | | | | | | **₹48,857** |
+| BEL | 15 | 2026-12-08 | 402.80 | 419.20 | +4.1% |  | ₹6,288 |
+| ETERNAL | 23 | 2026-12-18 | 410.66 | 410.25 | -0.1% |  | ₹9,436 |
+| KOTAKBANK | 18 | 2026-12-08 | 519.32 | 520.85 | +0.3% |  | ₹9,375 |
+| SBIN | 20 | 2026-12-08 | 1,156.10 | 1,112.00 | -3.8% |  | ₹22,240 |
+| TECHM | 1 | 2026-12-18 | 961.76 | 960.80 | -0.1% |  | ₹961 |
+| cash | | | | | | | ₹878 |
+| **total** | | | | | | | **₹49,178** |
 
-Pocketed so far: **₹1,782** | Charges paid so far: ₹74
+Pocketed so far: **₹2,138** | Charges paid so far: ₹113
 
 ### After the sale: profit missed or saved
 
 | stock | sold on | sold at | price now | move since sale | on those shares |
 |---|---|---|---|---|---|
-| MOTHERSON | 2026-12-08 | 164.84 | 165.00 | +0.1% | missed ₹5 |
-| GROWW | 2026-12-08 | 236.45 | 236.69 | +0.1% | missed ₹14 |
+| MOTHERSON | 2026-12-08 | 164.84 | 166.17 | +0.8% | missed ₹40 |
+| GROWW | 2026-12-08 | 236.45 | 246.12 | +4.1% | missed ₹580 |
+| ETERNAL | 2026-12-18 | 409.84 | 410.25 | +0.1% | missed ₹10 |
 
-Net across these sales: missed **₹19** by selling instead of holding until today.
+Net across these sales: missed **₹630** by selling instead of holding until today.
 
 ## friday_trend_500 - Nifty 500 list, losers cut below the 200-day average
 
-### Trades this week (up to 2026-12-08)
+### Trades this week (up to 2026-12-18)
 
-- **SELL** 30 MOTHERSON @ ₹164.84 (bought ₹156.3 on 2026-12-08, held 0 weeks): +5.0%, profit ₹235, pocketed ₹118. Why: reached the +5% target (+5.6% from the buy price).
-- **SELL** 60 GROWW @ ₹236.45 (bought ₹180.47 on 2026-12-08, held 0 weeks): +30.7%, profit ₹3,328, pocketed ₹1,664. Why: reached the +5% target (+31.1% from the buy price).
-- **BUY** 33 WELSPUNLIV @ ₹287.64 = ₹9,492. Why: #1 strongest riser: up 101% over 6 months, price 287.35 above its 200-day average 174.92.
-- **BUY** 4 ATHERENERG @ ₹2,034.93 = ₹8,140. Why: #2 strongest riser: up 97% over 6 months, price 2032.90 above its 200-day average 1237.98.
+- **SELL** 4 ATHERENERG @ ₹2,197.9 (bought ₹2,034.93 on 2026-12-17, held 0 weeks): +7.6%, profit ₹617, pocketed ₹309. Why: reached the +5% target (+8.1% from the buy price).
+- **BUY** 4 ATHERENERG @ ₹2,202.3 = ₹8,809. Why: #1 strongest riser: up 122% over 6 months, price 2200.10 above its 200-day average 1292.22.
 
 ### Holdings and balance at the close
 
 | stock | qty | bought on | buy price | price now | change | locked floor | value |
 |---|---|---|---|---|---|---|---|
-| ATHERENERG | 4 | 2026-12-08 | 2,034.93 | 2,032.90 | -0.1% |  | ₹8,132 |
-| BEL | 15 | 2026-12-08 | 402.80 | 409.25 | +1.6% |  | ₹6,139 |
-| SBIN | 20 | 2026-12-08 | 1,156.10 | 1,123.00 | -2.9% |  | ₹22,460 |
-| WELSPUNLIV | 33 | 2026-12-08 | 287.64 | 287.35 | -0.1% |  | ₹9,483 |
-| cash | | | | | | | ₹2,646 |
-| **total** | | | | | | | **₹48,859** |
+| ATHERENERG | 4 | 2026-12-18 | 2,202.30 | 2,200.10 | -0.1% |  | ₹8,800 |
+| BEL | 15 | 2026-12-08 | 402.80 | 419.20 | +4.1% |  | ₹6,288 |
+| SBIN | 20 | 2026-12-08 | 1,156.10 | 1,112.00 | -3.8% |  | ₹22,240 |
+| WELSPUNLIV | 33 | 2026-12-08 | 287.64 | 290.90 | +1.1% |  | ₹9,600 |
+| cash | | | | | | | ₹2,285 |
+| **total** | | | | | | | **₹49,213** |
 
-Pocketed so far: **₹1,782** | Charges paid so far: ₹73
+Pocketed so far: **₹2,090** | Charges paid so far: ₹108
 
 ### After the sale: profit missed or saved
 
 | stock | sold on | sold at | price now | move since sale | on those shares |
 |---|---|---|---|---|---|
-| MOTHERSON | 2026-12-08 | 164.84 | 165.00 | +0.1% | missed ₹5 |
-| GROWW | 2026-12-08 | 236.45 | 236.69 | +0.1% | missed ₹14 |
+| MOTHERSON | 2026-12-08 | 164.84 | 166.17 | +0.8% | missed ₹40 |
+| GROWW | 2026-12-08 | 236.45 | 246.12 | +4.1% | missed ₹580 |
+| ATHERENERG | 2026-12-18 | 2,197.90 | 2,200.10 | +0.1% | missed ₹9 |
 
-Net across these sales: missed **₹19** by selling instead of holding until today.
+Net across these sales: missed **₹629** by selling instead of holding until today.
 
 ## friday_trailing - Nifty 50 list, winners NOT sold at +5% - a trailing floor locks the gain and lets them run; floor checked on Fridays
 
-### Trades this week (up to 2026-12-08)
+### Trades this week (up to 2026-12-18)
 
-- **BUY** 7 ETERNAL @ ₹379.78 = ₹2,658. Why: #1 strongest riser: up 48% over 6 months, price 379.40 above its 200-day average 290.89.
+None.
 
 ### Holdings and balance at the close
 
 | stock | qty | bought on | buy price | price now | change | locked floor | value |
 |---|---|---|---|---|---|---|---|
-| BEL | 15 | 2026-12-08 | 402.80 | 409.25 | +1.6% |  | ₹6,139 |
-| ETERNAL | 7 | 2026-12-08 | 379.78 | 379.40 | -0.1% |  | ₹2,656 |
-| GROWW | 60 | 2026-12-08 | 180.47 | 236.69 | +31.1% | 224.86 | ₹14,201 |
-| MOTHERSON | 30 | 2026-12-08 | 156.30 | 165.00 | +5.6% | 164.12 | ₹4,950 |
-| SBIN | 20 | 2026-12-08 | 1,156.10 | 1,123.00 | -2.9% |  | ₹22,460 |
+| BEL | 15 | 2026-12-08 | 402.80 | 419.20 | +4.1% |  | ₹6,288 |
+| ETERNAL | 7 | 2026-12-08 | 379.78 | 410.25 | +8.0% | 398.77 | ₹2,872 |
+| GROWW | 60 | 2026-12-08 | 180.47 | 246.12 | +36.4% | 233.81 | ₹14,767 |
+| MOTHERSON | 30 | 2026-12-08 | 156.30 | 166.17 | +6.3% | 164.12 | ₹4,985 |
+| SBIN | 20 | 2026-12-08 | 1,156.10 | 1,112.00 | -3.8% |  | ₹22,240 |
 | cash | | | | | | | ₹338 |
-| **total** | | | | | | | **₹50,744** |
+| **total** | | | | | | | **₹51,490** |
 
 Pocketed so far: **₹0** | Charges paid so far: ₹3
 
 ## trailing_daily - same as friday_trailing, but the floor is checked EVERY trading day: sold if a day closes at/below it (buys still only on Fridays)
 
-### Trades this week (up to 2026-12-08)
+### Trades this week (up to 2026-12-18)
 
-- **BUY** 7 ETERNAL @ ₹379.78 = ₹2,658. Why: #1 strongest riser: up 48% over 6 months, price 379.40 above its 200-day average 290.89.
+None.
 
 ### Holdings and balance at the close
 
 | stock | qty | bought on | buy price | price now | change | locked floor | value |
 |---|---|---|---|---|---|---|---|
-| BEL | 15 | 2026-12-08 | 402.80 | 409.25 | +1.6% |  | ₹6,139 |
-| ETERNAL | 7 | 2026-12-08 | 379.78 | 379.40 | -0.1% |  | ₹2,656 |
-| GROWW | 60 | 2026-12-08 | 180.47 | 236.69 | +31.1% | 224.86 | ₹14,201 |
-| MOTHERSON | 30 | 2026-12-08 | 156.30 | 165.00 | +5.6% | 164.12 | ₹4,950 |
-| SBIN | 20 | 2026-12-08 | 1,156.10 | 1,123.00 | -2.9% |  | ₹22,460 |
+| BEL | 15 | 2026-12-08 | 402.80 | 419.20 | +4.1% |  | ₹6,288 |
+| ETERNAL | 7 | 2026-12-08 | 379.78 | 410.25 | +8.0% | 398.77 | ₹2,872 |
+| GROWW | 60 | 2026-12-08 | 180.47 | 246.12 | +36.4% | 233.81 | ₹14,767 |
+| MOTHERSON | 30 | 2026-12-08 | 156.30 | 166.17 | +6.3% | 164.12 | ₹4,985 |
+| SBIN | 20 | 2026-12-08 | 1,156.10 | 1,112.00 | -3.8% |  | ₹22,240 |
 | cash | | | | | | | ₹338 |
-| **total** | | | | | | | **₹50,744** |
+| **total** | | | | | | | **₹51,490** |
 
 Pocketed so far: **₹0** | Charges paid so far: ₹3
 
@@ -176,7 +180,7 @@ Pocketed so far: **₹0** | Charges paid so far: ₹3
 
 ## Paper trader (NSE intraday) - PAPER ONLY, no real orders
 
-Last update: 2026-12-18 14:37 IST. Each strategy runs its own pretend ₹1,000 account. Prices: Yahoo Finance, free and possibly delayed.
+Last update: 2026-12-18 21:23 IST. Each strategy runs its own pretend ₹1,000 account. Prices: Yahoo Finance, free and possibly delayed.
 
 ## Scoreboard since start
 

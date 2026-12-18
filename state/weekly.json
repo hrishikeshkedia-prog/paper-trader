@@ -1,8 +1,8 @@
 {
  "friday_trend": {
-  "cash": 1434.45709798622,
-  "pocket": 1781.531633281108,
-  "charges": 74.036468732672,
+  "cash": 877.7626523300116,
+  "pocket": 2138.38112323951,
+  "charges": 112.9286244304798,
   "started": "2026-12-08",
   "month": "2026-12",
   "added": 0.0,
@@ -52,6 +52,37 @@
     "date": "2026-12-08",
     "why": "#2 strongest riser: up 38% over 6 months, price 518.80 above its 200-day average 409.93",
     "week": "2026-12-08"
+   },
+   {
+    "sym": "ETERNAL",
+    "qty": 25,
+    "buy": "2026-12-17",
+    "sell": "2026-12-18",
+    "weeks": 0.2,
+    "why": "reached the +5% target (+8.0% from the buy price)",
+    "buy_price": 379.78,
+    "sell_price": 409.84,
+    "ret_pct": 7.51,
+    "profit": 713.7,
+    "paid": 356.85,
+    "kind": "target",
+    "week": "2026-12-18"
+   },
+   {
+    "bought": "ETERNAL",
+    "qty": 23,
+    "price": 410.66,
+    "date": "2026-12-18",
+    "why": "#1 strongest riser: up 59% over 6 months, price 410.25 above its 200-day average 296.22",
+    "week": "2026-12-18"
+   },
+   {
+    "bought": "TECHM",
+    "qty": 1,
+    "price": 961.76,
+    "date": "2026-12-18",
+    "why": "#2 strongest riser: up 36% over 6 months, price 960.80 above its 200-day average 768.05",
+    "week": "2026-12-18"
    }
   ],
   "history": [
@@ -61,6 +92,14 @@
     "pocket": 1781.53,
     "invested": 47681.5,
     "nifty": 25935.3496,
+    "added": 0.0
+   },
+   {
+    "date": "2026-12-18",
+    "value": 49177.61,
+    "pocket": 2138.38,
+    "invested": 47681.5,
+    "nifty": 25728.5508,
     "added": 0.0
    }
   ],
@@ -77,28 +116,35 @@
     "date": "2026-12-08",
     "cost": 23122.0
    },
-   "ETERNAL": {
-    "qty": 25,
-    "entry": 379.77939999999995,
-    "i": 493,
-    "date": "2026-12-08",
-    "cost": 9505.747604963608
-   },
    "KOTAKBANK": {
     "qty": 18,
     "entry": 519.3187999999999,
     "i": 493,
     "date": "2026-12-08",
     "cost": 9358.826930331277
+   },
+   "ETERNAL": {
+    "qty": 23,
+    "entry": 410.66024999999996,
+    "i": 494,
+    "date": "2026-12-18",
+    "cost": 9456.389874911478
+   },
+   "TECHM": {
+    "qty": 1,
+    "entry": 961.7607999999999,
+    "i": 494,
+    "date": "2026-12-18",
+    "cost": 962.9016656667407
    }
   },
-  "last_run": "2026-12-08",
+  "last_run": "2026-12-18",
   "weeks_first": 0
  },
  "friday_never": {
-  "cash": 1434.45709798622,
-  "pocket": 1781.531633281108,
-  "charges": 74.036468732672,
+  "cash": 877.7626523300116,
+  "pocket": 2138.38112323951,
+  "charges": 112.9286244304798,
   "started": "2026-12-08",
   "month": "2026-12",
   "added": 0.0,
@@ -148,6 +194,37 @@
     "date": "2026-12-08",
     "why": "#2 strongest riser: up 38% over 6 months, price 518.80 above its 200-day average 409.93",
     "week": "2026-12-08"
+   },
+   {
+    "sym": "ETERNAL",
+    "qty": 25,
+    "buy": "2026-12-17",
+    "sell": "2026-12-18",
+    "weeks": 0.2,
+    "why": "reached the +5% target (+8.0% from the buy price)",
+    "buy_price": 379.78,
+    "sell_price": 409.84,
+    "ret_pct": 7.51,
+    "profit": 713.7,
+    "paid": 356.85,
+    "kind": "target",
+    "week": "2026-12-18"
+   },
+   {
+    "bought": "ETERNAL",
+    "qty": 23,
+    "price": 410.66,
+    "date": "2026-12-18",
+    "why": "#1 strongest riser: up 59% over 6 months, price 410.25 above its 200-day average 296.22",
+    "week": "2026-12-18"
+   },
+   {
+    "bought": "TECHM",
+    "qty": 1,
+    "price": 961.76,
+    "date": "2026-12-18",
+    "why": "#2 strongest riser: up 36% over 6 months, price 960.80 above its 200-day average 768.05",
+    "week": "2026-12-18"
    }
   ],
   "history": [
@@ -157,6 +234,14 @@
     "pocket": 1781.53,
     "invested": 47681.5,
     "nifty": 25935.3496,
+    "added": 0.0
+   },
+   {
+    "date": "2026-12-18",
+    "value": 49177.61,
+    "pocket": 2138.38,
+    "invested": 47681.5,
+    "nifty": 25728.5508,
     "added": 0.0
    }
   ],
@@ -173,28 +258,35 @@
     "date": "2026-12-08",
     "cost": 23122.0
    },
-   "ETERNAL": {
-    "qty": 25,
-    "entry": 379.77939999999995,
-    "i": 493,
-    "date": "2026-12-08",
-    "cost": 9505.747604963608
-   },
    "KOTAKBANK": {
     "qty": 18,
     "entry": 519.3187999999999,
     "i": 493,
     "date": "2026-12-08",
     "cost": 9358.826930331277
+   },
+   "ETERNAL": {
+    "qty": 23,
+    "entry": 410.66024999999996,
+    "i": 494,
+    "date": "2026-12-18",
+    "cost": 9456.389874911478
+   },
+   "TECHM": {
+    "qty": 1,
+    "entry": 961.7607999999999,
+    "i": 494,
+    "date": "2026-12-18",
+    "cost": 962.9016656667407
    }
   },
-  "last_run": "2026-12-08",
+  "last_run": "2026-12-18",
   "weeks_first": 0
  },
  "friday_trend_500": {
-  "cash": 2646.352226220509,
-  "pocket": 1781.531633281108,
-  "charges": 72.6005904983815,
+  "cash": 2284.6752609697305,
+  "pocket": 2090.118010202045,
+  "charges": 108.0903780282223,
   "started": "2026-12-08",
   "month": "2026-12",
   "added": 0.0,
@@ -244,6 +336,29 @@
     "date": "2026-12-08",
     "why": "#2 strongest riser: up 97% over 6 months, price 2032.90 above its 200-day average 1237.98",
     "week": "2026-12-08"
+   },
+   {
+    "sym": "ATHERENERG",
+    "qty": 4,
+    "buy": "2026-12-17",
+    "sell": "2026-12-18",
+    "weeks": 0.2,
+    "why": "reached the +5% target (+8.1% from the buy price)",
+    "buy_price": 2034.93,
+    "sell_price": 2197.9,
+    "ret_pct": 7.57,
+    "profit": 617.17,
+    "paid": 308.59,
+    "kind": "target",
+    "week": "2026-12-18"
+   },
+   {
+    "bought": "ATHERENERG",
+    "qty": 4,
+    "price": 2202.3,
+    "date": "2026-12-18",
+    "why": "#1 strongest riser: up 122% over 6 months, price 2200.10 above its 200-day average 1292.22",
+    "week": "2026-12-18"
    }
   ],
   "history": [
@@ -253,6 +368,14 @@
     "pocket": 1781.53,
     "invested": 47681.5,
     "nifty": 25935.3496,
+    "added": 0.0
+   },
+   {
+    "date": "2026-12-18",
+    "value": 49212.78,
+    "pocket": 2090.12,
+    "invested": 47681.5,
+    "nifty": 25728.5508,
     "added": 0.0
    }
   ],
@@ -278,13 +401,13 @@
    },
    "ATHERENERG": {
     "qty": 4,
-    "entry": 2034.9328999999998,
-    "i": 493,
-    "date": "2026-12-08",
-    "cost": 8149.387161256941
+    "entry": 2202.3002001,
+    "i": 494,
+    "date": "2026-12-18",
+    "cost": 8819.650503428655
    }
   },
-  "last_run": "2026-12-08",
+  "last_run": "2026-12-18",
   "weeks_first": 0
  },
  "friday_trailing": {
@@ -312,6 +435,14 @@
     "invested": 47681.5,
     "nifty": 25935.3496,
     "added": 0.0
+   },
+   {
+    "date": "2026-12-18",
+    "value": 51490.44,
+    "pocket": 0.0,
+    "invested": 47681.5,
+    "nifty": 25728.5508,
+    "added": 0.0
    }
   ],
   "hold": {
@@ -320,7 +451,7 @@
     "entry": 156.3,
     "date": "2026-12-08",
     "cost": 4689.0,
-    "peak": 165.0,
+    "peak": 166.17,
     "floor": 164.12
    },
    "GROWW": {
@@ -328,8 +459,8 @@
     "entry": 180.475,
     "date": "2026-12-08",
     "cost": 10828.5,
-    "peak": 236.69,
-    "floor": 224.86
+    "peak": 246.12,
+    "floor": 233.81
    },
    "BEL": {
     "qty": 15,
@@ -348,10 +479,12 @@
     "entry": 379.77939999999995,
     "i": 493,
     "date": "2026-12-08",
-    "cost": 2661.6093293898107
+    "cost": 2661.6093293898107,
+    "peak": 410.25,
+    "floor": 398.77
    }
   },
-  "last_run": "2026-12-08",
+  "last_run": "2026-12-18",
   "weeks_first": 0
  },
  "trailing_daily": {
@@ -379,6 +512,14 @@
     "invested": 47681.5,
     "nifty": 25935.3496,
     "added": 0.0
+   },
+   {
+    "date": "2026-12-18",
+    "value": 51490.44,
+    "pocket": 0.0,
+    "invested": 47681.5,
+    "nifty": 25728.5508,
+    "added": 0.0
    }
   ],
   "hold": {
@@ -387,7 +528,7 @@
     "entry": 156.3,
     "date": "2026-12-08",
     "cost": 4689.0,
-    "peak": 165.0,
+    "peak": 166.17,
     "floor": 164.12
    },
    "GROWW": {
@@ -395,8 +536,8 @@
     "entry": 180.475,
     "date": "2026-12-08",
     "cost": 10828.5,
-    "peak": 236.69,
-    "floor": 224.86
+    "peak": 246.12,
+    "floor": 233.81
    },
    "BEL": {
     "qty": 15,
@@ -415,10 +556,12 @@
     "entry": 379.77939999999995,
     "i": 493,
     "date": "2026-12-08",
-    "cost": 2661.6093293898107
+    "cost": 2661.6093293898107,
+    "peak": 410.25,
+    "floor": 398.77
    }
   },
-  "last_run": "2026-12-08",
+  "last_run": "2026-12-18",
   "last_daily": "2026-12-17"
  }
 }
