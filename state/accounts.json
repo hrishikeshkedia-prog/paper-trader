@@ -1,41 +1,71 @@
 {
  "orb": {
-  "cash": 1000.0,
-  "pos": null,
-  "day": "2026-12-17",
-  "trades_today": 0,
+  "cash": 219.58232374442684,
+  "pos": {
+   "sym": "COALINDIA",
+   "side": "long",
+   "qty": 2,
+   "entry": 390.0449311065674,
+   "stop": 386.3999938964844,
+   "target": 393.0000305175781,
+   "t": "14:30",
+   "buy_cost": 0.3278140424383768,
+   "why": "broke above opening range 386.40-388.45 on 5.9x volume"
+  },
+  "day": "2026-12-18",
+  "trades_today": 1,
   "pnl_today": 0.0,
-  "last_t": "14:35",
+  "last_t": "14:30",
   "trades": [],
   "pending": {}
  },
  "vwap_pullback": {
-  "cash": 1000.0,
-  "pos": null,
-  "day": "2026-12-17",
-  "trades_today": 0,
+  "cash": 22.180824658061965,
+  "pos": {
+   "sym": "GROWW",
+   "side": "long",
+   "qty": 4,
+   "entry": 244.3521107254028,
+   "stop": 241.51743680638822,
+   "target": 248.12513004933294,
+   "t": "14:30",
+   "buy_cost": 0.41073244032677253,
+   "why": "up 3.2% today, bounced off VWAP 242.00"
+  },
+  "day": "2026-12-18",
+  "trades_today": 1,
   "pnl_today": 0.0,
-  "last_t": "14:35",
+  "last_t": "14:30",
   "trades": [],
   "pending": {}
  },
  "mean_reversion": {
   "cash": 1000.0,
   "pos": null,
-  "day": "2026-12-17",
+  "day": "2026-12-18",
   "trades_today": 0,
   "pnl_today": 0.0,
-  "last_t": "14:35",
+  "last_t": "14:30",
   "trades": [],
   "pending": {}
  },
  "random": {
-  "cash": 1000.0,
-  "pos": null,
-  "day": "2026-12-17",
-  "trades_today": 0,
+  "cash": 233.09478017762,
+  "pos": {
+   "sym": "TMPV",
+   "side": "long",
+   "qty": 3,
+   "entry": 255.5276938934326,
+   "stop": 251.03470303344727,
+   "target": 255.5806030883789,
+   "t": "14:30",
+   "buy_cost": 0.32213814208218483,
+   "why": "random baseline"
+  },
+  "day": "2026-12-18",
+  "trades_today": 1,
   "pnl_today": 0.0,
-  "last_t": "14:35",
+  "last_t": "14:30",
   "trades": [],
   "pending": {}
  }
