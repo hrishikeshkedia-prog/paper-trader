@@ -180,24 +180,22 @@ Pocketed so far: **₹0** | Charges paid so far: ₹3
 
 ## Paper trader (NSE intraday) - PAPER ONLY, no real orders
 
-Last update: 2026-12-18 21:23 IST. Each strategy runs its own pretend ₹1,000 account. Prices: Yahoo Finance, free and possibly delayed.
+Last update: 2026-12-21 15:32 IST. Each strategy runs its own pretend ₹1,000 account. Prices: Yahoo Finance, free and possibly delayed.
 
 ## Scoreboard since start
 
 | strategy | trades | win % | avg win ₹ | avg loss ₹ | net ₹ (after charges) | return % | profit factor | avg R | max drawdown ₹ | cash now ₹ |
 |---|---|---|---|---|---|---|---|---|---|---|
-| orb | 0 | | | | | | | | | 219.58 |
-| vwap_pullback | 0 | | | | | | | | | 22.18 |
+| orb | 1 | 0.0 | 0.0 | -1.22 | -1.22 | -0.12 | 0.0 | -0.17 | 1.22 | 998.78 |
+| vwap_pullback | 1 | 0.0 | 0.0 | -1.52 | -1.52 | -0.15 | 0.0 | -0.13 | 1.52 | 998.48 |
 | mean_reversion | 0 | | | | | | | | | 1000.00 |
-| random | 0 | | | | | | | | | 233.09 |
+| random | 1 | 0.0 | 0.0 | -1.2 | -1.2 | -0.12 | 0.0 | -0.09 | 1.2 | 998.80 |
 
 ## Open positions
 
-- **orb**: 2 COALINDIA @ 390.04 since 14:30, stop 386.40, target 393.00 - broke above opening range 386.40-388.45 on 5.9x volume
-- **vwap_pullback**: 4 GROWW @ 244.35 since 14:30, stop 241.52, target 248.13 - up 3.2% today, bounced off VWAP 242.00
-- **random**: 3 TMPV @ 255.53 since 14:30, stop 251.03, target 255.58 - random baseline
+None.
 
-## Today's closed trades (2026-12-18)
+## Today's closed trades (2026-12-21)
 
 None yet.
 
