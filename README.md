@@ -180,7 +180,7 @@ Pocketed so far: **₹0** | Charges paid so far: ₹3
 
 ## Paper trader (NSE intraday) - PAPER ONLY, no real orders
 
-Last update: 2026-12-24 15:18 IST. Each strategy runs its own pretend ₹1,000 account. Prices: Yahoo Finance, free and possibly delayed.
+Last update: 2026-12-25 15:21 IST. Each strategy runs its own pretend ₹1,000 account. Prices: Yahoo Finance, free and possibly delayed.
 
 ## Scoreboard since start
 
@@ -195,7 +195,7 @@ Last update: 2026-12-24 15:18 IST. Each strategy runs its own pretend ₹1,000 a
 
 None.
 
-## Today's closed trades (2026-12-24)
+## Today's closed trades (2026-12-25)
 
 None yet.
 
