@@ -37,16 +37,18 @@ class Market:
         pos = {d: i for i, d in enumerate(cal)}
         n = len(cal)
         self.syms = [s for s in daily if s not in (INDEX, "NIFTYBEES")]
-        self.o, self.c, self.l = {}, {}, {}
+        self.o, self.c, self.l, self.v = {}, {}, {}, {}
         for s in self.syms + [INDEX]:
             o = np.full(n, np.nan)
             c = np.full(n, np.nan)
             lo = np.full(n, np.nan)
+            vol = np.full(n, np.nan)
             for r in daily[s]:
                 i = pos.get(r[0])
                 if i is not None:
                     o[i], lo[i], c[i] = r[1], r[3], r[4]
-            self.o[s], self.c[s], self.l[s] = o, c, lo
+                    vol[i] = r[5] if len(r) > 5 else np.nan
+            self.o[s], self.c[s], self.l[s], self.v[s] = o, c, lo, vol
         self._sma = {}
 
     def sma(self, s, w):

@@ -26,7 +26,7 @@ import os
 
 import numpy as np
 
-from . import daily, data, weekly
+from . import daily, data, factor_live, weekly
 from .swing import INDEX, Market
 
 ROOT = data.ROOT
@@ -297,6 +297,8 @@ def main():
     if a.dry:
         st = json.load(open(STATE)) if started else {}
         print(report(m, i, st, run(m, i, st), write=False, asof=now.strftime('%H:%M')))
+        # Nifty 500 factor versions: start them the first time this runs after a code push, else just show
+        print(factor_live.go(m, i, write=a.start_if_new and not factor_live.started()))
         return
     if not a.force and m.dates[i] != now.strftime("%Y-%m-%d"):
         print(f"No price bar for today ({now:%Y-%m-%d}); market holiday or data not ready.")
@@ -314,6 +316,10 @@ def main():
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     json.dump(state, open(STATE, "w"), indent=1)
     print(report(m, i, state, events, count_week=not missing, asof=now.strftime('%H:%M')))
+    fmd = factor_live.go(m, i, write=True)
+    for path in (os.path.join(REPORTS, f"{m.dates[i]}.md"), OUT):
+        open(path, "a").write("\n\n---\n\n" + fmd)
+    print(fmd)
     open(os.path.join(ROOT, "results", "LAST_REPORT"), "w").write(m.dates[i])
     from . import live  # refresh the README so the weekly section shows up straight away
     cfg = json.load(open(os.path.join(ROOT, "config.json")))

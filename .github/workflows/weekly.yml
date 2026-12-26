@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["bot/weekly_live.py", "bot/weekly.py", "universe500.txt", ".github/workflows/weekly.yml"]
+    paths: ["bot/weekly_live.py", "bot/weekly.py", "bot/factor.py", "bot/factor_live.py", "universe500.txt", ".github/workflows/weekly.yml"]
 permissions:
   contents: write
   issues: write

@@ -13,3 +13,13 @@
 
 Known optimism: Yahoo data delays, GitHub's timer can start runs late, and fills ignore order-book depth.
 Real results would be somewhat worse than paper.
+
+## Nifty 500 factor versions (added 26 Dec 2026)
+
+`bot/factor.py` scores every Nifty 500 stock on momentum (6- and 12-month rise adjusted for price swings) and
+low volatility, skips thinly traded stocks and stocks below their 200-day average, and holds the 10 best scores
+in equal amounts. Three live versions (`bot/factor_live.py`, state in `state/factor.json`) each start with
+₹50,000 cash and no stocks and run every Friday with the weekly bot; their section is added to the Friday report.
+`bot/factor_backtest.py` (Actions -> factor-backtest) tests them and six other combinations on 10+ years of
+Nifty 500 history and writes `results/factor-backtest.md`. That history uses today's index list, so it is
+optimistic (survivorship bias).
