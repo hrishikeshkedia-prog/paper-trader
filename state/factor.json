@@ -1,0 +1,536 @@
+{
+ "factor_monthly": {
+  "cash": 7754.943839455551,
+  "hold": {
+   "ANANDRATHI": {
+    "qty": 2,
+    "entry": 2482.4799999999996,
+    "date": "2026-12-24",
+    "cost": 4970.849564640959,
+    "peak": 2482.4799999999996
+   },
+   "LAURUSLABS": {
+    "qty": 1,
+    "entry": 2918.9159999999997,
+    "date": "2026-12-24",
+    "cost": 2922.378494051016,
+    "peak": 2918.9159999999997
+   },
+   "SAILIFE": {
+    "qty": 2,
+    "entry": 2252.8507001,
+    "date": "2026-12-24",
+    "cost": 4511.0461803491535,
+    "peak": 2252.8507001
+   },
+   "SONACOMS": {
+    "qty": 5,
+    "entry": 974.92395,
+    "date": "2026-12-24",
+    "cost": 4880.402150687563,
+    "peak": 974.92395
+   },
+   "ATHERENERG": {
+    "qty": 2,
+    "entry": 2162.7607000999997,
+    "date": "2026-12-24",
+    "cost": 4330.652446148473,
+    "peak": 2162.7607000999997
+   },
+   "THELEELA": {
+    "qty": 6,
+    "entry": 746.4457,
+    "date": "2026-12-24",
+    "cost": 4483.986919781569,
+    "peak": 746.4457
+   },
+   "GLENMARK": {
+    "qty": 1,
+    "entry": 3296.0928,
+    "date": "2026-12-24",
+    "cost": 3300.0027109777725,
+    "peak": 3296.0928
+   },
+   "HONASA": {
+    "qty": 8,
+    "entry": 575.92535,
+    "date": "2026-12-24",
+    "cost": 4612.868220993832,
+    "peak": 575.92535
+   },
+   "GLAND": {
+    "qty": 1,
+    "entry": 3365.4622001,
+    "date": "2026-12-24",
+    "cost": 3369.4543988637756,
+    "peak": 3365.4622001
+   },
+   "PVRINOX": {
+    "qty": 3,
+    "entry": 1619.2175999999997,
+    "date": "2026-12-24",
+    "cost": 4863.415074050332,
+    "peak": 1619.2175999999997
+   }
+  },
+  "charges": 50.05281004445021,
+  "started": "2026-12-24",
+  "trades": [
+   {
+    "bought": "ANANDRATHI",
+    "qty": 2,
+    "price": 2482.48,
+    "date": "2026-12-24",
+    "rank": 2,
+    "why": "rank #2 of 202: up 30% in 6 months and 67% in 12, price swing 19% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "LAURUSLABS",
+    "qty": 1,
+    "price": 2918.92,
+    "date": "2026-12-24",
+    "rank": 3,
+    "why": "rank #3 of 202: up 97% in 6 months and 191% in 12, price swing 34% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "SAILIFE",
+    "qty": 2,
+    "price": 2252.85,
+    "date": "2026-12-24",
+    "rank": 4,
+    "why": "rank #4 of 202: up 85% in 6 months and 148% in 12, price swing 37% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "SONACOMS",
+    "qty": 5,
+    "price": 974.92,
+    "date": "2026-12-24",
+    "rank": 5,
+    "why": "rank #5 of 202: up 59% in 6 months and 101% in 12, price swing 32% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "ATHERENERG",
+    "qty": 2,
+    "price": 2162.76,
+    "date": "2026-12-24",
+    "rank": 6,
+    "why": "rank #6 of 202: up 115% in 6 months and 215% in 12, price swing 47% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "THELEELA",
+    "qty": 6,
+    "price": 746.45,
+    "date": "2026-12-24",
+    "rank": 7,
+    "why": "rank #7 of 202: up 54% in 6 months and 89% in 12, price swing 32% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "GLENMARK",
+    "qty": 1,
+    "price": 3296.09,
+    "date": "2026-12-24",
+    "rank": 8,
+    "why": "rank #8 of 202: up 51% in 6 months and 66% in 12, price swing 30% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "HONASA",
+    "qty": 8,
+    "price": 575.93,
+    "date": "2026-12-24",
+    "rank": 9,
+    "why": "rank #9 of 202: up 38% in 6 months and 125% in 12, price swing 33% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "GLAND",
+    "qty": 1,
+    "price": 3365.46,
+    "date": "2026-12-24",
+    "rank": 10,
+    "why": "rank #10 of 202: up 47% in 6 months and 103% in 12, price swing 34% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "PVRINOX",
+    "qty": 3,
+    "price": 1619.22,
+    "date": "2026-12-24",
+    "rank": 12,
+    "why": "rank #12 of 202: up 66% in 6 months and 49% in 12, price swing 33% a year, above its 200-day average",
+    "week": "2026-12-24"
+   }
+  ],
+  "history": [
+   {
+    "date": "2026-12-24",
+    "value": 49907.79,
+    "nifty": 25280.4004
+   }
+  ],
+  "last_reb": "2026-12-24",
+  "last_run": "2026-12-24"
+ },
+ "factor_trail": {
+  "cash": 7754.943839455551,
+  "hold": {
+   "ANANDRATHI": {
+    "qty": 2,
+    "entry": 2482.4799999999996,
+    "date": "2026-12-24",
+    "cost": 4970.849564640959,
+    "peak": 2482.4799999999996
+   },
+   "LAURUSLABS": {
+    "qty": 1,
+    "entry": 2918.9159999999997,
+    "date": "2026-12-24",
+    "cost": 2922.378494051016,
+    "peak": 2918.9159999999997
+   },
+   "SAILIFE": {
+    "qty": 2,
+    "entry": 2252.8507001,
+    "date": "2026-12-24",
+    "cost": 4511.0461803491535,
+    "peak": 2252.8507001
+   },
+   "SONACOMS": {
+    "qty": 5,
+    "entry": 974.92395,
+    "date": "2026-12-24",
+    "cost": 4880.402150687563,
+    "peak": 974.92395
+   },
+   "ATHERENERG": {
+    "qty": 2,
+    "entry": 2162.7607000999997,
+    "date": "2026-12-24",
+    "cost": 4330.652446148473,
+    "peak": 2162.7607000999997
+   },
+   "THELEELA": {
+    "qty": 6,
+    "entry": 746.4457,
+    "date": "2026-12-24",
+    "cost": 4483.986919781569,
+    "peak": 746.4457
+   },
+   "GLENMARK": {
+    "qty": 1,
+    "entry": 3296.0928,
+    "date": "2026-12-24",
+    "cost": 3300.0027109777725,
+    "peak": 3296.0928
+   },
+   "HONASA": {
+    "qty": 8,
+    "entry": 575.92535,
+    "date": "2026-12-24",
+    "cost": 4612.868220993832,
+    "peak": 575.92535
+   },
+   "GLAND": {
+    "qty": 1,
+    "entry": 3365.4622001,
+    "date": "2026-12-24",
+    "cost": 3369.4543988637756,
+    "peak": 3365.4622001
+   },
+   "PVRINOX": {
+    "qty": 3,
+    "entry": 1619.2175999999997,
+    "date": "2026-12-24",
+    "cost": 4863.415074050332,
+    "peak": 1619.2175999999997
+   }
+  },
+  "charges": 50.05281004445021,
+  "started": "2026-12-24",
+  "trades": [
+   {
+    "bought": "ANANDRATHI",
+    "qty": 2,
+    "price": 2482.48,
+    "date": "2026-12-24",
+    "rank": 2,
+    "why": "rank #2 of 202: up 30% in 6 months and 67% in 12, price swing 19% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "LAURUSLABS",
+    "qty": 1,
+    "price": 2918.92,
+    "date": "2026-12-24",
+    "rank": 3,
+    "why": "rank #3 of 202: up 97% in 6 months and 191% in 12, price swing 34% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "SAILIFE",
+    "qty": 2,
+    "price": 2252.85,
+    "date": "2026-12-24",
+    "rank": 4,
+    "why": "rank #4 of 202: up 85% in 6 months and 148% in 12, price swing 37% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "SONACOMS",
+    "qty": 5,
+    "price": 974.92,
+    "date": "2026-12-24",
+    "rank": 5,
+    "why": "rank #5 of 202: up 59% in 6 months and 101% in 12, price swing 32% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "ATHERENERG",
+    "qty": 2,
+    "price": 2162.76,
+    "date": "2026-12-24",
+    "rank": 6,
+    "why": "rank #6 of 202: up 115% in 6 months and 215% in 12, price swing 47% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "THELEELA",
+    "qty": 6,
+    "price": 746.45,
+    "date": "2026-12-24",
+    "rank": 7,
+    "why": "rank #7 of 202: up 54% in 6 months and 89% in 12, price swing 32% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "GLENMARK",
+    "qty": 1,
+    "price": 3296.09,
+    "date": "2026-12-24",
+    "rank": 8,
+    "why": "rank #8 of 202: up 51% in 6 months and 66% in 12, price swing 30% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "HONASA",
+    "qty": 8,
+    "price": 575.93,
+    "date": "2026-12-24",
+    "rank": 9,
+    "why": "rank #9 of 202: up 38% in 6 months and 125% in 12, price swing 33% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "GLAND",
+    "qty": 1,
+    "price": 3365.46,
+    "date": "2026-12-24",
+    "rank": 10,
+    "why": "rank #10 of 202: up 47% in 6 months and 103% in 12, price swing 34% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "PVRINOX",
+    "qty": 3,
+    "price": 1619.22,
+    "date": "2026-12-24",
+    "rank": 12,
+    "why": "rank #12 of 202: up 66% in 6 months and 49% in 12, price swing 33% a year, above its 200-day average",
+    "week": "2026-12-24"
+   }
+  ],
+  "history": [
+   {
+    "date": "2026-12-24",
+    "value": 49907.79,
+    "nifty": 25280.4004
+   }
+  ],
+  "last_reb": "2026-12-24",
+  "last_run": "2026-12-24"
+ },
+ "factor_weekly": {
+  "cash": 7754.943839455551,
+  "hold": {
+   "ANANDRATHI": {
+    "qty": 2,
+    "entry": 2482.4799999999996,
+    "date": "2026-12-24",
+    "cost": 4970.849564640959,
+    "peak": 2482.4799999999996
+   },
+   "LAURUSLABS": {
+    "qty": 1,
+    "entry": 2918.9159999999997,
+    "date": "2026-12-24",
+    "cost": 2922.378494051016,
+    "peak": 2918.9159999999997
+   },
+   "SAILIFE": {
+    "qty": 2,
+    "entry": 2252.8507001,
+    "date": "2026-12-24",
+    "cost": 4511.0461803491535,
+    "peak": 2252.8507001
+   },
+   "SONACOMS": {
+    "qty": 5,
+    "entry": 974.92395,
+    "date": "2026-12-24",
+    "cost": 4880.402150687563,
+    "peak": 974.92395
+   },
+   "ATHERENERG": {
+    "qty": 2,
+    "entry": 2162.7607000999997,
+    "date": "2026-12-24",
+    "cost": 4330.652446148473,
+    "peak": 2162.7607000999997
+   },
+   "THELEELA": {
+    "qty": 6,
+    "entry": 746.4457,
+    "date": "2026-12-24",
+    "cost": 4483.986919781569,
+    "peak": 746.4457
+   },
+   "GLENMARK": {
+    "qty": 1,
+    "entry": 3296.0928,
+    "date": "2026-12-24",
+    "cost": 3300.0027109777725,
+    "peak": 3296.0928
+   },
+   "HONASA": {
+    "qty": 8,
+    "entry": 575.92535,
+    "date": "2026-12-24",
+    "cost": 4612.868220993832,
+    "peak": 575.92535
+   },
+   "GLAND": {
+    "qty": 1,
+    "entry": 3365.4622001,
+    "date": "2026-12-24",
+    "cost": 3369.4543988637756,
+    "peak": 3365.4622001
+   },
+   "PVRINOX": {
+    "qty": 3,
+    "entry": 1619.2175999999997,
+    "date": "2026-12-24",
+    "cost": 4863.415074050332,
+    "peak": 1619.2175999999997
+   }
+  },
+  "charges": 50.05281004445021,
+  "started": "2026-12-24",
+  "trades": [
+   {
+    "bought": "ANANDRATHI",
+    "qty": 2,
+    "price": 2482.48,
+    "date": "2026-12-24",
+    "rank": 2,
+    "why": "rank #2 of 202: up 30% in 6 months and 67% in 12, price swing 19% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "LAURUSLABS",
+    "qty": 1,
+    "price": 2918.92,
+    "date": "2026-12-24",
+    "rank": 3,
+    "why": "rank #3 of 202: up 97% in 6 months and 191% in 12, price swing 34% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "SAILIFE",
+    "qty": 2,
+    "price": 2252.85,
+    "date": "2026-12-24",
+    "rank": 4,
+    "why": "rank #4 of 202: up 85% in 6 months and 148% in 12, price swing 37% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "SONACOMS",
+    "qty": 5,
+    "price": 974.92,
+    "date": "2026-12-24",
+    "rank": 5,
+    "why": "rank #5 of 202: up 59% in 6 months and 101% in 12, price swing 32% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "ATHERENERG",
+    "qty": 2,
+    "price": 2162.76,
+    "date": "2026-12-24",
+    "rank": 6,
+    "why": "rank #6 of 202: up 115% in 6 months and 215% in 12, price swing 47% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "THELEELA",
+    "qty": 6,
+    "price": 746.45,
+    "date": "2026-12-24",
+    "rank": 7,
+    "why": "rank #7 of 202: up 54% in 6 months and 89% in 12, price swing 32% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "GLENMARK",
+    "qty": 1,
+    "price": 3296.09,
+    "date": "2026-12-24",
+    "rank": 8,
+    "why": "rank #8 of 202: up 51% in 6 months and 66% in 12, price swing 30% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "HONASA",
+    "qty": 8,
+    "price": 575.93,
+    "date": "2026-12-24",
+    "rank": 9,
+    "why": "rank #9 of 202: up 38% in 6 months and 125% in 12, price swing 33% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "GLAND",
+    "qty": 1,
+    "price": 3365.46,
+    "date": "2026-12-24",
+    "rank": 10,
+    "why": "rank #10 of 202: up 47% in 6 months and 103% in 12, price swing 34% a year, above its 200-day average",
+    "week": "2026-12-24"
+   },
+   {
+    "bought": "PVRINOX",
+    "qty": 3,
+    "price": 1619.22,
+    "date": "2026-12-24",
+    "rank": 12,
+    "why": "rank #12 of 202: up 66% in 6 months and 49% in 12, price swing 33% a year, above its 200-day average",
+    "week": "2026-12-24"
+   }
+  ],
+  "history": [
+   {
+    "date": "2026-12-24",
+    "value": 49907.79,
+    "nifty": 25280.4004
+   }
+  ],
+  "last_reb": "2026-12-24",
+  "last_run": "2026-12-24"
+ }
+}
